@@ -1,0 +1,1810 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102d42">
+<title>سوقي | مركز إدارة المنصة</title>
+<link rel="manifest" href="manifest-owner.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سوقي المنصة">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --navy:#102d42;
+ --navy2:#183f56;
+ --navy3:#24566d;
+ --green:#087e67;
+ --green2:#0b9b7d;
+ --green-soft:#e8f6f1;
+ --bg:#f3f6fa;
+ --white:#fff;
+ --text:#203447;
+ --muted:#7b8b9b;
+ --border:#e5ebf1;
+ --red:#c63d48;
+ --red-soft:#fff0f1;
+ --gold:#bd841e;
+ --gold-soft:#fff6e5;
+ --blue:#3978b9;
+ --blue-soft:#edf5ff;
+ --shadow:0 8px 30px rgba(16,45,66,.055);
+ --shadow-hover:0 15px 38px rgba(16,45,66,.11);
+ --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:95px}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,Tahoma,sans-serif;
+ -webkit-tap-highlight-color:transparent;
+}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer;border:0;font-weight:bold;transition:.2s}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+button:hover:not(:disabled){filter:brightness(.96);transform:translateY(-2px)}
+button:active:not(:disabled){transform:scale(.98)}
+input,textarea{outline:none}
+.hidden{display:none!important}
+
+/* Header */
+header{
+ position:sticky;
+ top:0;
+ z-index:100;
+ background:linear-gradient(115deg,#102d42,#194b63);
+ color:white;
+ padding:15px 4%;
+ box-shadow:0 5px 25px #102d4225;
+}
+.header-inner{
+ max-width:1400px;
+ margin:auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+ width:48px;height:48px;
+ border-radius:15px;
+ background:#ffffff18;
+ border:1px solid #ffffff30;
+ display:grid;place-items:center;
+ font-size:25px;
+}
+.brand h2{margin:0 0 5px;font-size:20px}
+.brand p{margin:0;color:#c4d8e2;font-size:12px}
+.header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.header-tag{
+ padding:9px 13px;
+ border:1px solid #ffffff2b;
+ border-radius:30px;
+ background:#ffffff10;
+ color:#e5f1f5;
+ font-size:12px;
+}
+.header-logout{
+ background:#ffffff17;
+ color:white;
+ border:1px solid #ffffff35;
+ padding:10px 15px;
+ border-radius:11px;
+}
+
+/* Layout */
+.container{width:94%;max-width:1400px;margin:25px auto 45px}
+.panel,.stat,.store{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:var(--radius);
+ box-shadow:var(--shadow);
+}
+.panel{padding:24px;margin-bottom:20px}
+.section-title{display:flex;align-items:center;gap:12px}
+.section-icon{
+ width:43px;height:43px;
+ border-radius:14px;
+ display:grid;place-items:center;
+ background:var(--green-soft);
+ color:var(--green);
+ font-size:20px;
+ flex-shrink:0;
+}
+.panel h3{margin:0;font-size:17px;color:var(--navy)}
+.section-note{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.9;
+ margin:10px 0 18px;
+}
+.top-actions{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:12px;
+}
+.divider{height:1px;background:var(--border);margin:18px 0}
+
+/* Navigation */
+.quick-nav{
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ padding:5px 1px 12px;
+ margin-bottom:18px;
+ scrollbar-width:thin;
+}
+.quick-nav a{
+ white-space:nowrap;
+ text-decoration:none;
+ color:#536779;
+ background:white;
+ border:1px solid var(--border);
+ padding:11px 15px;
+ border-radius:12px;
+ font-size:12px;
+ font-weight:bold;
+ transition:.2s;
+}
+.quick-nav a.active{background:var(--green);color:#fff;border-color:var(--green)}
+.quick-nav{position:sticky;top:76px;z-index:50;max-height:calc(100vh - 90px);overflow:auto}
+.quick-nav a:hover{
+ color:var(--green);
+ border-color:#b8ded1;
+ background:#f6fcf9;
+}
+
+/* Welcome */
+.welcome{
+ background:linear-gradient(120deg,#fff 0%,#f1faf7 100%);
+ border:1px solid #dceee7;
+ border-radius:22px;
+ padding:25px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:18px;
+ margin-bottom:20px;
+ box-shadow:var(--shadow);
+ position:relative;
+ overflow:hidden;
+}
+.welcome:after{
+ content:"";
+ position:absolute;
+ width:180px;height:180px;
+ border-radius:50%;
+ background:#0b9b7d09;
+ left:-50px;bottom:-100px;
+}
+.welcome h3{font-size:21px;margin:0 0 10px;color:var(--navy)}
+.welcome p{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
+.welcome-mark{
+ width:62px;height:62px;
+ border-radius:19px;
+ display:grid;place-items:center;
+ background:#e0f3eb;
+ font-size:30px;
+}
+
+/* Stats */
+.stats{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:14px;
+ margin-bottom:22px;
+}
+.stat{
+ padding:19px;
+ position:relative;
+ overflow:hidden;
+ min-width:0;
+ transition:.2s;
+}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.stat:after{
+ content:"";
+ position:absolute;
+ right:0;top:0;
+ width:4px;height:100%;
+ background:var(--green);
+}
+.stat-label{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.7;
+}
+.stat-icon{
+ width:34px;height:34px;
+ border-radius:11px;
+ display:grid;place-items:center;
+ background:#edf6f3;
+ font-size:16px;
+ flex-shrink:0;
+}
+.stat strong{
+ display:block;
+ margin-top:13px;
+ font-size:29px;
+ color:var(--navy);
+ font-weight:800;
+}
+
+/* Forms */
+label{
+ display:block;
+ font-size:13px;
+ font-weight:bold;
+ color:#45596b;
+ margin-top:13px;
+}
+input,textarea{
+ width:100%;
+ padding:14px;
+ border:1px solid #d8e0e8;
+ border-radius:12px;
+ margin:7px 0 9px;
+ font-size:14px;
+ background:white;
+ color:var(--text);
+ transition:.2s;
+}
+input:focus,textarea:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 4px #087e6713;
+}
+textarea{min-height:110px;resize:vertical;line-height:1.8}
+input::placeholder,textarea::placeholder{color:#a1acb8}
+
+/* Buttons */
+button{
+ padding:12px 16px;
+ font-size:13px;
+ border-radius:11px;
+ margin:3px 2px;
+}
+.primary{background:var(--green);color:white}
+.primary:hover{background:#066b58}
+.green{background:#e1f5eb;color:#087443}
+.red{background:#ffeaec;color:#b52c3b}
+.gray{background:#edf1f5;color:#4b5d6d}
+.dark{background:var(--navy);color:white}
+.blue{background:var(--blue-soft);color:#28649e}
+.full{width:100%;margin:10px 0}
+.small-btn{padding:9px 12px;font-size:12px}
+
+/* Store cards */
+.store{
+ padding:21px;
+ margin:15px 0;
+ border-right:5px solid var(--green);
+ transition:.2s;
+}
+.store:hover{box-shadow:var(--shadow-hover)}
+.store-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ margin-bottom:14px;
+}
+.store h3{margin:0;font-size:18px;color:var(--navy)}
+.info{
+ font-size:13px;
+ line-height:2;
+ color:#657587;
+ overflow-wrap:anywhere;
+}
+.store-info-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ margin:15px 0;
+}
+.info-box{
+ background:#f7f9fb;
+ border:1px solid #edf0f3;
+ border-radius:12px;
+ padding:12px;
+ min-width:0;
+}
+.info-box small{
+ display:block;
+ color:var(--muted);
+ font-size:11px;
+ margin-bottom:7px;
+}
+.info-box strong{
+ display:block;
+ color:var(--navy);
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+.status{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ padding:7px 12px;
+ border-radius:30px;
+ font-size:11px;
+ font-weight:bold;
+ margin:5px 0;
+}
+.active,.approved{background:#dcf5e7;color:#147342}
+.inactive{background:#edf0f3;color:#536170}
+.cancelled,.rejected{background:#ffe5e7;color:#ae2b39}
+.expired,.pending{background:#fff2d9;color:#8a610d}
+
+/* Price */
+.price-box{
+ background:linear-gradient(120deg,#f0faf6,#f8fcfa);
+ border:1px solid #d8eee4;
+ border-radius:16px;
+ padding:17px;
+ margin:15px 0 12px;
+}
+.price-heading{
+ color:#557466;
+ font-size:12px;
+ font-weight:bold;
+}
+.price-number{
+ font-size:27px;
+ font-weight:800;
+ color:var(--green);
+ margin:10px 0;
+}
+.price-details{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.store-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin-top:14px;
+}
+
+/* Requests */
+.request{
+ background:#f9fbfd;
+ border:1px solid var(--border);
+ border-radius:15px;
+ padding:18px;
+ margin:12px 0;
+ transition:.2s;
+}
+.request:hover{border-color:#cbd9e2}
+.request h4{margin:0 0 10px;color:var(--navy);font-size:15px}
+.request .info{margin:7px 0}
+
+/* Search */
+.search-wrap{position:relative;margin:15px 0}
+.search-wrap input{padding-right:43px;margin:0}
+.search-icon{
+ position:absolute;
+ right:15px;top:50%;
+ transform:translateY(-50%);
+ font-size:17px;
+ color:var(--muted);
+ pointer-events:none;
+}
+
+/* Empty */
+.empty{
+ text-align:center;
+ color:var(--muted);
+ padding:34px 12px;
+ font-size:13px;
+ line-height:2;
+}
+.empty-icon{font-size:30px;margin-bottom:8px}
+
+/* Messages */
+#message{
+ display:none;
+ padding:15px 17px;
+ border-radius:13px;
+ margin:12px 0 20px;
+ line-height:1.9;
+ font-size:13px;
+ border:1px solid transparent;
+}
+#message.success{display:block;background:#e0f5e9;color:#176a3b;border-color:#c8ead5}
+#message.error{display:block;background:#ffebed;color:#a52a37;border-color:#f5d0d4}
+#message.warning{display:block;background:#fff3dc;color:#875e0d;border-color:#f2e1bd}
+
+/* Login */
+.login-wrap{max-width:470px;margin:45px auto}
+.login-panel{padding:30px}
+.login-mark{
+ width:70px;height:70px;
+ border-radius:21px;
+ display:grid;place-items:center;
+ background:#e2f5ed;
+ color:var(--green);
+ font-size:31px;
+ margin-bottom:18px;
+}
+.login-panel h3{font-size:21px;color:var(--navy)}
+.login-sub{color:var(--muted);font-size:13px;line-height:1.9}
+#loginMessage{margin-top:10px;color:#b52c3b;line-height:1.8;overflow-wrap:anywhere}
+
+/* Platform commission */
+.commission-metrics{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:14px;
+ margin:18px 0 5px;
+}
+.commission-form{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto auto;
+ align-items:end;
+ gap:10px;
+ padding:16px;
+ background:linear-gradient(120deg,#f1faf6,#f8fcfa);
+ border:1px solid #d8eee4;
+ border-radius:16px;
+}
+.commission-form label{margin:0}
+.commission-form input{margin:8px 0 0}
+.commission-help{font-size:12px;color:var(--muted);line-height:1.9;margin:12px 0 0}
+@media(max-width:700px){
+ .commission-metrics{grid-template-columns:1fr}
+ .commission-form{grid-template-columns:1fr}
+ .commission-form button{width:100%;margin:2px 0}
+}
+
+/* Footer */
+.footer{
+ text-align:center;
+ color:#97a3af;
+ font-size:11px;
+ padding:20px 0 5px;
+}
+
+/* Responsive */
+@media(max-width:1050px){
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ header{padding:13px 4%}
+ .brand h2{font-size:17px}
+ .brand p{font-size:11px}
+ .logo{width:43px;height:43px;font-size:22px}
+ .header-tag{display:none}
+ .container{width:94%;margin:16px auto 30px}
+ .panel{padding:17px}
+ .login-panel{padding:23px}
+ .welcome{padding:19px}
+ .welcome h3{font-size:18px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat{padding:15px 13px}
+ .stat strong{font-size:25px}
+ .stat-label{font-size:11px}
+ .store{padding:15px}
+ .store h3{font-size:16px}
+ .store-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ button{padding:11px 12px;font-size:12px}
+ .top-actions{align-items:flex-start}
+ .price-number{font-size:24px}
+ .section-title{gap:9px}
+ .section-icon{width:38px;height:38px;font-size:18px}
+}
+@media(max-width:380px){
+ .stats{grid-template-columns:1fr 1fr}
+ .store-info-grid{grid-template-columns:1fr}
+ .welcome-mark{width:48px;height:48px;font-size:23px}
+}
+
+#dashboard > section.owner-tab-panel{display:none}
+#dashboard > section.owner-tab-panel.owner-tab-active{display:block}
+
+/* ===== Souqi owner polish v2 ===== */
+:root{--font-ui:"Tajawal","Segoe UI",Arial,sans-serif}
+body,h1,h2,h3,h4,button,input,select,textarea{font-family:var(--font-ui)}
+.panel,.card{transition:box-shadow .25s ease,border-color .25s ease}
+button{transition:transform .15s ease,box-shadow .15s ease}
+button:hover{box-shadow:0 8px 18px rgba(16,45,66,.12)}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="header-inner">
+  <div class="brand">
+   <div class="logo">🛒</div>
+   <div>
+    <h2>سوقي | لوحة المالك</h2>
+    <p>مركز التحكم وإدارة المنصة</p>
+   </div>
+  </div>
+  <div class="header-right">
+   <div class="header-tag">⚙️ الإدارة الرئيسية</div>
+   <button class="header-logout hidden" id="headerLogout" onclick="logout()">تسجيل الخروج</button>
+  </div>
+ </div>
+</header>
+
+<div class="container">
+
+ <!-- Login -->
+ <div id="loginPanel" class="login-wrap panel login-panel">
+  <div class="login-mark">🔐</div>
+  <h3>تسجيل دخول المالك</h3>
+  <p class="login-sub">
+   مرحبًا بك في مركز إدارة منصة سوقي.
+   سجّل الدخول بحساب المالك الرئيسي للوصول إلى لوحة التحكم.
+  </p>
+
+  <label>البريد الإلكتروني</label>
+  <input id="email" type="email" placeholder="أدخل البريد الإلكتروني" autocomplete="username">
+
+  <label>كلمة المرور</label>
+  <input id="password" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+
+  <button class="primary full" id="loginBtn" onclick="login()">تسجيل الدخول</button>
+  <div id="loginMessage" class="login-sub"></div>
+ </div>
+
+ <!-- Dashboard -->
+ <div id="dashboard" class="hidden">
+
+  <div class="welcome">
+   <div>
+    <h3>مرحبًا بك في مركز إدارة سوقي</h3>
+    <p>تحكم في المتاجر والمديرين والاشتراكات وعمولة المنصة من مكان واحد.</p>
+   </div>
+   <div class="welcome-mark">📊</div>
+   <button class="red" onclick="logout()">تسجيل الخروج</button>
+  </div>
+
+  <nav class="quick-nav">
+   <a href="#overview">📊 الرئيسية</a>
+   <a href="#platformOps">🌐 إدارة المنصة</a>
+   <a href="#commissions">💰 العمولة والإيرادات</a>
+   <a href="#affiliates">🤝 المسوقون بالعمولة</a>
+   <a href="#payment">💳 بيانات الدفع</a>
+   <a href="#approvals">📨 موافقات الأسعار</a>
+   <a href="#joinRequests">👥 طلبات المديرين</a>
+   <a href="#stores">🏪 المتاجر</a>
+   <a href="#oldRequests">🗂️ الطلبات القديمة</a>
+   <a href="#storeCreationRequests">🏗️ طلبات إنشاء المتاجر <b id="storeCreationRequestCount" class="status pending">0</b></a>
+   <a href="#managerAccounts">👤 حسابات المديرين</a>
+   <a href="#storeCommissions">💰 عمولات المتاجر</a>
+  </nav>
+
+  <section id="overview">
+   <div class="stats">
+    <div class="stat">
+     <div class="stat-label"><span>إجمالي المتاجر</span><span class="stat-icon">🏪</span></div>
+     <strong id="storesCount">0</strong>
+    </div>
+    <div class="stat">
+     <div class="stat-label"><span>اشتراكات نشطة</span><span class="stat-icon">✅</span></div>
+     <strong id="activeCount">0</strong>
+    </div>
+    <div class="stat">
+     <div class="stat-label"><span>اشتراكات غير نشطة</span><span class="stat-icon">⏸️</span></div>
+     <strong id="inactiveCount">0</strong>
+    </div>
+    <div class="stat">
+     <div class="stat-label"><span>طلبات انضمام معلقة</span><span class="stat-icon">👥</span></div>
+     <strong id="requestsCount">0</strong>
+    </div>
+    <div class="stat">
+     <div class="stat-label"><span>أسعار تنتظر الموافقة</span><span class="stat-icon">💳</span></div>
+     <strong id="pricePendingCount">0</strong>
+    </div>
+   </div>
+  </section>
+
+  <!-- مؤشرات منصة التجارة متعددة الأنشطة -->
+  <section class="panel" id="platformOps">
+   <div class="top-actions"><div class="section-title"><div class="section-icon">🌐</div><h3>منصة سوقي متعددة الأنشطة</h3></div><button class="gray small-btn" onclick="loadPlatformMetrics()">↻ تحديث المؤشرات</button></div>
+   <p class="section-note">نظرة مركزية على المتاجر العامة وأنشطتها وحجم الكتالوج والطلبات. تظل بيانات كل متجر محمية حسب صلاحياته.</p>
+   <div class="stats" id="platformMetrics"><div class="empty">جاري تحميل المؤشرات...</div></div>
+   <div class="divider"></div><h3>ملفات المتاجر وروابطها الداخلية</h3>
+   <div id="platformStoreProfiles"><div class="empty">جاري تحميل ملفات المتاجر...</div></div>
+  </section>
+
+  <!-- إعداد عمولة المنصة -->
+  <section class="panel" id="commissions">
+   <div class="top-actions">
+    <div class="section-title">
+     <div class="section-icon">💰</div>
+     <h3>العمولة على كل طلب</h3>
+    </div>
+    <button class="gray small-btn" type="button" onclick="loadCommissionDashboard()">↻ تحديث البيانات</button>
+   </div>
+   <p class="section-note">
+    هذه هي القيمة الافتراضية لعمولة سوقي للمتاجر التي لم تحدد لها عمولة خاصة.
+    أما المبلغ المستحق على كل متجر فيُحسب في قسم «عمولات المتاجر» على الطلبات التي تم تسليمها فعلًا فقط.
+   </p>
+
+   <div class="commission-form">
+    <div>
+     <label for="commissionAmount">قيمة العمولة لكل طلب (جنيه مصري)</label>
+     <input id="commissionAmount" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="2.00" placeholder="مثال: 2 أو 3">
+    </div>
+    <button class="primary" id="saveCommissionBtn" type="button" onclick="saveCommissionSettings()">💾 حفظ قيمة العمولة</button>
+    <button class="gray" type="button" onclick="loadCommissionSettings()">إعادة تحميل</button>
+   </div>
+   <p class="commission-help">القيمة الافتراضية تُستخدم عند عدم وجود عمولة خاصة بالمتجر. راجع «عمولات المتاجر» لمعرفة المستحقات الفعلية بعد التسليم وتأكيد التحويلات يدويًا.</p>
+
+   <div class="commission-metrics">
+    <div class="stat">
+     <div class="stat-label"><span>إجمالي الطلبات</span><span class="stat-icon">🧾</span></div>
+     <strong id="platformOrdersCount">—</strong>
+    </div>
+    <div class="stat">
+     <div class="stat-label"><span>طلبات سُجلت عليها عمولة</span><span class="stat-icon">📦</span></div>
+     <strong id="commissionOrdersCount">—</strong>
+    </div>
+    <div class="stat">
+     <div class="stat-label"><span>إجمالي العمولات المسجلة</span><span class="stat-icon">💵</span></div>
+     <strong id="platformCommissionTotal">—</strong>
+    </div>
+   </div>
+   <p class="commission-help">هذا ملخص تسجيل العمولة الافتراضية على الطلبات. لا يعني ذلك تحصيلها؛ الرصيد المستحق والتسوية لكل متجر يظهران في قسم «عمولات المتاجر» بعد إتمام التسليم.</p>
+  </section>
+
+  <div id="message"></div>
+
+  <!-- شبكة المسوقين بالعمولة -->
+  <section class="panel" id="affiliates">
+   <div class="top-actions">
+    <div class="section-title"><div class="section-icon">🤝</div><h3>شبكة المسوقين بالعمولة</h3></div>
+    <button class="gray small-btn" type="button" onclick="loadAffiliateDashboard()">↻ تحديث</button>
+   </div>
+   <p class="section-note">أضف المسوقين، وحدد نسبة كل مسوق من عمولة منصة سوقي، ثم اربط المتاجر التي جلبها. في هذه المرحلة الربط يدوي من لوحة المالك، والاستحقاقات تُسجل تلقائيًا على الطلبات الجديدة للمتاجر المرتبطة.</p>
+   <div class="commission-form">
+    <div><label for="affiliateName">اسم المسوق</label><input id="affiliateName" type="text" maxlength="120" placeholder="اسم المسوق أو الشريك"></div>
+    <div><label for="affiliatePhone">رقم الهاتف (اختياري)</label><input id="affiliatePhone" type="tel" maxlength="30" placeholder="01xxxxxxxxx"></div>
+    <div><label for="affiliatePercent">نسبة المسوق من عمولة سوقي (%)</label><input id="affiliatePercent" type="number" min="0" max="100" step="0.5" value="20"></div>
+    <button class="primary" id="addAffiliateBtn" type="button" onclick="createAffiliate()">➕ إضافة مسوق</button>
+   </div>
+   <div class="commission-form" style="margin-top:18px">
+    <div><label for="affiliateStoreSelect">المتجر</label><select id="affiliateStoreSelect"><option value="">اختر المتجر</option></select></div>
+    <div><label for="affiliateSelect">المسوق</label><select id="affiliateSelect"><option value="">اختر المسوق</option></select></div>
+    <button class="primary" type="button" onclick="assignAffiliateStore()">🔗 ربط المتجر بالمسوق</button>
+   </div>
+   <div id="affiliatesList" class="empty" style="margin-top:16px">جاري تحميل المسوقين...</div>
+   <div class="top-actions" style="margin-top:24px"><div class="section-title"><div class="section-icon">🧾</div><h3>استحقاقات المسوقين</h3></div><button class="gray small-btn" type="button" onclick="loadAffiliateEarnings()">↻ تحديث الاستحقاقات</button></div>
+   <div class="commission-form" style="margin-top:10px"><div><label for="affiliateEarningsFilter">حالة الاستحقاق</label><select id="affiliateEarningsFilter" onchange="loadAffiliateEarnings()"><option value="pending">معلّق</option><option value="paid">مدفوع</option><option value="cancelled">ملغي</option><option value="">الكل</option></select></div></div>
+   <div id="affiliateEarningsList" class="empty" style="margin-top:12px">جاري تحميل الاستحقاقات...</div>
+   <p class="commission-help">تنبيه: الاستحقاق المحسوب هو نسبة من عمولة سوقي فقط، وليس نسبة من قيمة الطلب. زر «تسجيل كمدفوع» يوثق التسوية يدويًا ولا ينفذ تحويلًا ماليًا.</p>
+  </section>
+
+  <!-- Payment -->
+  <section class="panel" id="payment">
+   <div class="top-actions">
+    <div class="section-title">
+     <div class="section-icon">💳</div>
+     <h3>بيانات التحويل واستلام الاشتراكات</h3>
+    </div>
+   </div>
+   <p class="section-note">
+    بيانات الدفع التي تظهر لمديري المتاجر داخل تطبيق الإدارة.
+    تأكد من صحة رقم التحويل قبل الحفظ.
+   </p>
+
+   <label>اسم صاحب الحساب</label>
+   <input id="paymentAccountName" placeholder="اسم صاحب الحساب">
+
+   <label>رقم التحويل أو الحساب</label>
+   <input id="paymentTransferNumber" placeholder="رقم التحويل">
+
+   <label>تعليمات الدفع</label>
+   <textarea id="paymentInstructions" placeholder="اكتب تعليمات التحويل هنا..."></textarea>
+
+   <div class="divider"></div>
+   <button class="primary" onclick="savePaymentSettings()">💾 حفظ بيانات الدفع</button>
+   <button class="gray" onclick="loadPaymentSettings()">↻ إعادة تحميل</button>
+  </section>
+
+  <!-- Price approvals -->
+  <section class="panel" id="approvals">
+   <div class="top-actions">
+    <div class="section-title">
+     <div class="section-icon">📨</div>
+     <h3>موافقات أسعار الاشتراكات</h3>
+    </div>
+    <button class="primary small-btn" onclick="loadPriceApprovals()">↻ تحديث</button>
+   </div>
+   <p class="section-note">
+    تابع الأسعار التي أرسلتها للمديرين.
+    لا يمكن تفعيل الاشتراك إلا بعد موافقة مدير المتجر على السعر المحدد.
+   </p>
+   <div id="priceApprovalsList">
+    <div class="empty">جاري تحميل الموافقات...</div>
+   </div>
+  </section>
+
+  <!-- Join requests -->
+  <section class="panel" id="joinRequests">
+   <div class="top-actions">
+    <div class="section-title">
+     <div class="section-icon">👥</div>
+     <h3>طلبات انضمام مديري المتاجر</h3>
+    </div>
+    <button class="primary small-btn" onclick="loadJoinRequests()">↻ تحديث الطلبات</button>
+   </div>
+   <p class="section-note">
+    راجع طلبات المديرين الجدد، وتأكد من المتجر المطلوب قبل الموافقة أو الرفض.
+   </p>
+   <div id="requestsList">
+    <div class="empty">جاري تحميل الطلبات...</div>
+   </div>
+  </section>
+
+  <!-- Stores -->
+  <section class="panel" id="stores">
+   <div class="top-actions">
+    <div class="section-title">
+     <div class="section-icon">🏪</div>
+     <h3>إدارة المتاجر والاشتراكات</h3>
+    </div>
+    <button class="primary small-btn" onclick="loadData()">↻ تحديث البيانات</button>
+   </div>
+   <p class="section-note">
+    حدد سعر الاشتراك الشهري لكل متجر.
+    بعد موافقة المدير على السعر يمكنك تفعيل الاشتراك أو تجديده.
+   </p>
+
+   <div class="search-wrap">
+    <span class="search-icon">🔎</span>
+    <input id="storeSearch" placeholder="ابحث باسم المتجر أو رقمه..." oninput="renderStores()">
+   </div>
+
+   <div id="storesList">
+    <div class="empty">جاري تحميل المتاجر...</div>
+   </div>
+  </section>
+
+  <section class="panel" id="storeCreationRequests">
+   <div class="top-actions"><div class="section-title"><div class="section-icon">🏗️</div><h3>طلبات إنشاء متاجر جديدة</h3></div><button class="gray small-btn" onclick="loadStoreCreationRequests()">↻ تحديث</button></div>
+   <p class="section-note">لن يتم إنشاء المتجر أو ربط المدير به قبل موافقتك الصريحة.</p>
+   <div id="storeCreationRequestsList" class="empty">جاري تحميل الطلبات...</div>
+  </section>
+
+  <section class="panel" id="managerAccounts">
+   <div class="top-actions"><div class="section-title"><div class="section-icon">👤</div><h3>حسابات المديرين</h3></div><button class="gray small-btn" onclick="loadManagerAccounts()">↻ تحديث</button></div>
+   <p class="section-note">تظهر هنا حسابات المديرين الذين سجلوا الدخول، مع البريد الإلكتروني وآخر دخول والمتجر المرتبط بالحساب.</p>
+   <div id="managerAccountsList" class="empty">جاري تحميل حسابات المديرين...</div>
+  </section>
+
+  <section class="panel" id="storeCommissions">
+   <div class="top-actions"><div class="section-title"><div class="section-icon">💰</div><h3>عمولات ومستحقات كل متجر</h3></div><button class="gray small-btn" onclick="loadStoreCommissionBalances()">↻ تحديث</button></div>
+   <p class="section-note">حدد قيمة العمولة لكل طلب تم تسليمه في كل متجر. عند تأكيد استلام الدفع، يتم تسوية الرصيد مع الاحتفاظ بسجل الدفع والطلبات السابقة.</p>
+   <div id="storeCommissionsList" class="empty">جاري تحميل أرصدة المتاجر...</div>
+   <div class="top-actions" style="margin-top:18px"><div class="section-title"><div class="section-icon">💳</div><h3>إشعارات دفع العمولات</h3></div></div>
+   <div id="storeCommissionPaymentsList" class="empty">جاري تحميل إشعارات الدفع...</div>
+  </section>
+
+  <!-- Old requests -->
+  <section class="panel" id="oldRequests">
+   <div class="top-actions">
+    <div class="section-title">
+     <div class="section-icon">🗂️</div>
+     <h3>طلبات الاشتراك القديمة</h3>
+    </div>
+    <button class="gray small-btn" onclick="loadSubscriptionRequests()">↻ تحديث</button>
+   </div>
+   <p class="section-note">
+    هذه الطلبات محفوظة من النظام السابق للرجوع إليها فقط.
+    الموافقة على السعر والتفعيل تتم من الأقسام الجديدة.
+   </p>
+   <div id="subscriptionRequestsList">
+    <div class="empty">جاري التحميل...</div>
+   </div>
+  </section>
+
+ </div>
+
+ <div class="footer">سوقي © جميع الحقوق محفوظة | مركز إدارة المنصة</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://quotiimqvjljxatzdjne.supabase.co";
+const SUPABASE_KEY="sb_publishable_nHAC_ElMFx_t5wO9gSppvA_atV4qyB4";
+const MASTER_ADMIN_ID="3bdbe985-b179-4374-8b7c-f3495fcbafeb";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let storesData=[];
+let subscriptionsData=[];
+let plansData=[];
+let joinRequestsData=[];
+let priceApprovalsData=[];
+let subscriptionRequestsData=[];
+
+const $=id=>document.getElementById(id);
+
+function showMessage(message,type="success"){
+ const box=$("message");
+ box.textContent=message;
+ box.className=type;
+ box.style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function hideMessage(){
+ $("message").style.display="none";
+ $("message").textContent="";
+}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[char]));
+}
+function formatDate(value){
+ if(!value)return"غير محدد";
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return"غير محدد";
+ return d.toLocaleDateString("ar-EG",{
+  timeZone:"Africa/Cairo",
+  year:"numeric",
+  month:"long",
+  day:"numeric"
+ });
+}
+function formatMoney(value){
+ const number=Number(value);
+ return Number.isFinite(number)
+  ?number.toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" جنيه"
+  :"غير محدد";
+}
+function getLatestApproval(storeId){
+ return priceApprovalsData.find(a=>String(a.supermarket_id)===String(storeId))||null;
+}
+function getPlan(storeId){
+ return plansData.find(p=>String(p.supermarket_id)===String(storeId))||null;
+}
+function getSubscription(storeId){
+ return subscriptionsData.find(s=>String(s.supermarket_id)===String(storeId))||null;
+}
+
+/* حالة الاشتراك */
+function getStatus(sub){
+ if(!sub)return"لا يوجد اشتراك";
+ if(sub.status==="cancelled")return"ملغي";
+ if(sub.status!=="active")return"غير نشط";
+ if(!sub.expires_at)return"نشط";
+ const expiry=new Date(sub.expires_at).getTime();
+ if(!Number.isFinite(expiry))return"تاريخ انتهاء غير صالح";
+ if(Date.now()>=expiry)return"انتهى الاشتراك";
+ return"نشط";
+}
+function statusClass(sub){
+ if(!sub)return"inactive";
+ if(sub.status==="cancelled")return"cancelled";
+ if(sub.status!=="active")return"inactive";
+ if(sub.expires_at){
+  const expiry=new Date(sub.expires_at).getTime();
+  if(Number.isFinite(expiry)&&Date.now()>=expiry)return"expired";
+ }
+ return"active";
+}
+function approvalLabel(status){
+ return({
+  pending:"ينتظر موافقة المدير",
+  approved:"وافق المدير على السعر",
+  rejected:"رفض المدير السعر"
+ })[status]||"لا توجد موافقة";
+}
+function approvalClass(status){
+ return status==="approved"?"approved":
+        status==="rejected"?"rejected":
+        status==="pending"?"pending":"inactive";
+}
+
+/* تسجيل الدخول */
+async function login(){
+ hideMessage();
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||!password){
+  $("loginMessage").textContent="اكتب البريد الإلكتروني وكلمة المرور";
+  return;
+ }
+
+ $("loginBtn").disabled=true;
+ $("loginBtn").textContent="جاري الدخول...";
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+
+  if(error){
+   $("loginMessage").textContent="فشل تسجيل الدخول: "+error.message;
+   return;
+  }
+
+  if(data.user.id!==MASTER_ADMIN_ID){
+   await db.auth.signOut();
+   $("loginMessage").textContent="هذا الحساب ليس حساب المالك الرئيسي";
+   return;
+  }
+
+  $("loginMessage").textContent="";
+  await checkUser();
+
+ }catch(error){
+  $("loginMessage").textContent="حدث خطأ أثناء تسجيل الدخول";
+ }finally{
+  $("loginBtn").disabled=false;
+  $("loginBtn").textContent="تسجيل الدخول";
+ }
+}
+
+async function checkUser(){
+ const {data,error}=await db.auth.getUser();
+
+ if(error||!data.user){
+  $("loginPanel").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("headerLogout").classList.add("hidden");
+  return;
+ }
+
+ if(data.user.id!==MASTER_ADMIN_ID){
+  await db.auth.signOut();
+  $("loginPanel").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("headerLogout").classList.add("hidden");
+  $("loginMessage").textContent="غير مصرح لهذا الحساب بالدخول";
+  return;
+ }
+
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("headerLogout").classList.remove("hidden");
+
+ showOwnerSection('overview');
+ await Promise.all([
+  loadData(),
+  loadJoinRequests(),
+  loadPaymentSettings(),
+  loadPriceApprovals(),
+  loadSubscriptionRequests(),
+  loadCommissionDashboard(),
+  loadAffiliateDashboard(),
+  loadStoreCreationRequests(),
+  loadManagerAccounts(),
+  loadStoreCommissionBalances()
+ ]);
+
+ renderJoinRequests();
+ renderSubscriptionRequests();
+ await loadAffiliates();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ $("dashboard").classList.add("hidden");
+ $("loginPanel").classList.remove("hidden");
+ $("headerLogout").classList.add("hidden");
+ $("password").value="";
+ $("loginMessage").textContent="";
+}
+
+/* مؤشرات المنصة العامة */
+async function loadPlatformMetrics(){
+ const box=$('platformMetrics'),profilesBox=$('platformStoreProfiles');
+ box.innerHTML='<div class="empty">جاري تحديث المؤشرات...</div>';
+ const [orders,products,profiles,expenses]=await Promise.all([
+  db.from('orders').select('id',{count:'exact',head:true}),
+  db.from('products').select('id',{count:'exact',head:true}),
+  db.from('souqi_store_profiles').select('supermarket_id,store_slug,store_type,is_published,theme_key,updated_at'),
+  db.from('souqi_store_expenses').select('id',{count:'exact',head:true})
+ ]);
+ const errors=[orders.error,products.error,profiles.error,expenses.error].filter(Boolean);
+ if(errors.length){box.innerHTML='<div class="empty">بعض مؤشرات المنصة غير متاحة بعد. تأكد من تنفيذ Souqi_Platform_Core.sql. '+escapeHTML(errors[0].message)+'</div>';return;}
+ const published=(profiles.data||[]).filter(x=>x.is_published).length;
+ const metrics=[['المتاجر المسجلة',storesData.length],['المتاجر المنشورة',published],['المنتجات',products.count??0],['الطلبات',orders.count??0],['سجلات المصروفات',expenses.count??0]];
+ box.replaceChildren();metrics.forEach(([label,value])=>{const card=document.createElement('div');card.className='stat';const l=document.createElement('div');l.className='stat-label';l.textContent=label;const v=document.createElement('strong');v.textContent=Number(value).toLocaleString('ar-EG');card.append(l,v);box.appendChild(card);});
+ profilesBox.replaceChildren();
+ const profileMap=new Map((profiles.data||[]).map(x=>[String(x.supermarket_id),x]));
+ storesData.forEach(store=>{const profile=profileMap.get(String(store.id));const card=document.createElement('div');card.className='store';const h=document.createElement('h3');h.textContent=store.name||'متجر';const meta=document.createElement('p');meta.className='section-note';meta.textContent='رقم المتجر: '+store.id+' · النشاط: '+(profile?.store_type||'غير محدد')+' · الحالة: '+(profile?.is_published?'منشور':'غير منشور')+' · التصميم: '+(profile?.theme_key||'افتراضي');const slug=document.createElement('p');slug.className='section-note';slug.textContent=profile?.store_slug?'المسار الداخلي: /store/'+profile.store_slug:'لم يتم إعداد رابط داخلي';card.append(h,meta,slug);profilesBox.appendChild(card);});
+ if(!storesData.length)profilesBox.innerHTML='<div class="empty">لا توجد متاجر.</div>';
+}
+
+/* تحميل المتاجر والاشتراكات */
+async function loadData(){
+ $("storesList").innerHTML='<div class="empty">جاري تحميل البيانات...</div>';
+
+ const [storesResult,subsResult,plansResult]=await Promise.all([
+  db.from("supermarkets").select("id,name").order("id"),
+  db.from("supermarket_subscriptions").select("supermarket_id,monthly_price,started_at,expires_at,status,updated_at"),
+  db.from("supermarket_subscription_plans").select("supermarket_id,monthly_price,updated_at")
+ ]);
+
+ if(storesResult.error||subsResult.error||plansResult.error){
+  showMessage(
+   "خطأ في تحميل البيانات: "+
+   (storesResult.error?.message||subsResult.error?.message||plansResult.error?.message),
+   "error"
+  );
+  return;
+ }
+
+ storesData=storesResult.data||[];
+ subscriptionsData=subsResult.data||[];
+ plansData=plansResult.data||[];
+
+ renderStores();
+ renderJoinRequests();
+ renderSubscriptionRequests();
+ updateStats();
+ if(!$('dashboard').classList.contains('hidden')) loadPlatformMetrics();
+}
+
+/* موافقات الأسعار */
+async function loadPriceApprovals(){
+ const container=$("priceApprovalsList");
+ container.innerHTML='<div class="empty">جاري تحميل الموافقات...</div>';
+
+ const {data,error}=await db.rpc("owner_list_subscription_price_approvals");
+
+ if(error){
+  container.innerHTML='<div class="empty">تعذر تحميل موافقات الأسعار</div>';
+  showMessage("خطأ في تحميل الموافقات: "+error.message,"error");
+  return;
+ }
+
+ priceApprovalsData=(data||[]).sort(
+  (a,b)=>new Date(b.created_at)-new Date(a.created_at)
+ );
+
+ renderPriceApprovals();
+ updateStats();
+ renderStores();
+}
+
+function renderPriceApprovals(){
+ const container=$("priceApprovalsList");
+ const latestByStore=new Map();
+
+ priceApprovalsData.forEach(a=>{
+  const key=String(a.supermarket_id);
+  if(!latestByStore.has(key))latestByStore.set(key,a);
+ });
+
+ const items=[...latestByStore.values()];
+
+ if(!items.length){
+  container.innerHTML=
+   '<div class="empty"><div class="empty-icon">📭</div>لم يتم إرسال أي أسعار للموافقة حتى الآن.</div>';
+  return;
+ }
+
+ container.replaceChildren();
+
+ items.forEach(a=>{
+  const store=storesData.find(s=>String(s.id)===String(a.supermarket_id));
+  const card=document.createElement("div");
+  card.className="request";
+
+  const title=document.createElement("h4");
+  title.textContent=store?.name||("المتجر رقم "+a.supermarket_id);
+
+  const badge=document.createElement("span");
+  badge.className="status "+approvalClass(a.status);
+  badge.textContent=approvalLabel(a.status);
+
+  const info=document.createElement("div");
+  info.className="info";
+  info.textContent=
+   "السعر: "+formatMoney(a.monthly_price)+
+   " | تاريخ الإرسال: "+formatDate(a.created_at)+
+   (a.decided_at?" | تاريخ القرار: "+formatDate(a.decided_at):"");
+
+  card.append(title,badge,info);
+  container.appendChild(card);
+ });
+}
+
+/* تحديد السعر وإرساله للمدير */
+async function setStorePrice(storeId,storeName){
+ const current=getPlan(storeId);
+
+ const answer=prompt(
+  "حدد سعر الاشتراك الشهري لـ "+storeName+" بالجنيه:",
+  current?String(current.monthly_price):""
+ );
+
+ if(answer===null)return;
+
+ const price=Number(answer.trim());
+
+ if(answer.trim()===""||!Number.isFinite(price)||price<=0){
+  showMessage("اكتب سعرًا أكبر من صفر","error");
+  return;
+ }
+
+ if(!confirm(
+  "سيتم إرسال سعر "+formatMoney(price)+
+  " إلى مدير "+storeName+
+  " للموافقة. لن يتم تفعيل الاشتراك الآن. هل تريد المتابعة؟"
+ ))return;
+
+ const {data,error}=await db.rpc("owner_set_subscription_price",{
+  p_supermarket_id:storeId,
+  p_monthly_price:price
+ });
+
+ if(error){
+  showMessage("تعذر إرسال السعر: "+error.message,"error");
+  return;
+ }
+
+ showMessage(data||"تم إرسال السعر للمدير للموافقة");
+ await Promise.all([loadData(),loadPriceApprovals()]);
+}
+
+/* طلبات انضمام المديرين */
+async function loadJoinRequests(){
+ const container=$("requestsList");
+ container.innerHTML='<div class="empty">جاري تحميل الطلبات...</div>';
+
+ const {data,error}=await db
+  .from("manager_join_requests")
+  .select("id,user_id,supermarket_id,status,created_at")
+  .eq("status","pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  container.innerHTML='<div class="empty">تعذر تحميل الطلبات</div>';
+  showMessage("خطأ في طلبات الانضمام: "+error.message,"error");
+  return;
+ }
+
+ joinRequestsData=data||[];
+ renderJoinRequests();
+ $("requestsCount").textContent=joinRequestsData.length;
+}
+
+function renderJoinRequests(){
+ const container=$("requestsList");
+
+ if(!joinRequestsData.length){
+  container.innerHTML=
+   '<div class="empty"><div class="empty-icon">📭</div>لا توجد طلبات انضمام معلقة حاليًا</div>';
+  return;
+ }
+
+ container.replaceChildren();
+
+ joinRequestsData.forEach(request=>{
+  const store=storesData.find(s=>String(s.id)===String(request.supermarket_id));
+  const card=document.createElement("div");
+  card.className="request";
+
+  const title=document.createElement("h4");
+  title.textContent="طلب انضمام جديد";
+
+  const badge=document.createElement("span");
+  badge.className="status pending";
+  badge.textContent="في انتظار موافقة المالك";
+
+  const info=document.createElement("div");
+  info.className="info";
+  info.textContent=
+   "رقم الطلب: "+request.id+
+   " | المتجر: "+(store?.name||"غير معروف")+
+   " | رقم المتجر: "+request.supermarket_id+
+   " | حساب المدير: "+request.user_id+
+   " | التاريخ: "+formatDate(request.created_at);
+
+  const approve=document.createElement("button");
+  approve.className="green";
+  approve.textContent="✓ قبول الطلب";
+  approve.onclick=()=>reviewJoinRequest(request.id,"approved");
+
+  const reject=document.createElement("button");
+  reject.className="red";
+  reject.textContent="✕ رفض الطلب";
+  reject.onclick=()=>reviewJoinRequest(request.id,"rejected");
+
+  card.append(title,badge,info,approve,reject);
+  container.appendChild(card);
+ });
+}
+
+async function reviewJoinRequest(requestId,decision){
+ const isApprove=decision==="approved";
+
+ if(!confirm(isApprove?"هل تريد قبول طلب الانضمام؟":"هل تريد رفض طلب الانضمام؟"))return;
+
+ const {error}=await db.rpc("admin_review_manager_join_request",{
+  p_request_id:requestId,
+  p_decision:decision
+ });
+
+ if(error){
+  showMessage("تعذر تنفيذ القرار: "+error.message,"error");
+  return;
+ }
+
+ showMessage(isApprove?"تم قبول طلب الانضمام":"تم رفض طلب الانضمام");
+ await loadJoinRequests();
+}
+
+/* عمولة المنصة: إعداد واحد عام، وتُحفظ قيمته على كل طلب جديد من قاعدة البيانات */
+async function loadCommissionSettings(){
+ const input=$("commissionAmount");
+ if(!input)return;
+ const {data,error}=await db
+  .from("souqi_platform_settings")
+  .select("commission_per_order")
+  .eq("id",true)
+  .maybeSingle();
+
+ if(error){
+  showMessage("تعذر تحميل إعداد العمولة. تأكد من تشغيل سكربت عمولة سوقي في Supabase: "+error.message,"error");
+  return;
+ }
+ if(!data){
+  showMessage("إعداد العمولة غير موجود بعد. شغّل سكربت قاعدة البيانات المرفق أولًا.","warning");
+  return;
+ }
+ input.value=Number(data.commission_per_order??2).toFixed(2);
+}
+
+async function loadPlatformCommissionSummary(){
+ const {data,error}=await db.rpc("owner_get_platform_commission_summary");
+ if(error){
+  $("platformOrdersCount").textContent="—";
+  $("commissionOrdersCount").textContent="—";
+  $("platformCommissionTotal").textContent="—";
+  showMessage("تعذر تحميل ملخص العمولات: "+error.message,"error");
+  return;
+ }
+ const summary=Array.isArray(data)?(data[0]||{}):(data||{});
+ $("platformOrdersCount").textContent=Number(summary.total_orders||0).toLocaleString("ar-EG");
+ $("commissionOrdersCount").textContent=Number(summary.commission_orders||0).toLocaleString("ar-EG");
+ $("platformCommissionTotal").textContent=formatMoney(summary.commission_total||0);
+}
+
+async function loadCommissionDashboard(){
+ await Promise.all([loadCommissionSettings(),loadPlatformCommissionSummary()]);
+}
+
+async function saveCommissionSettings(){
+ const input=$("commissionAmount");
+ const button=$("saveCommissionBtn");
+ const amount=Number(input.value);
+ if(!Number.isFinite(amount)||amount<0||amount>100000){
+  showMessage("أدخل عمولة صحيحة من صفر إلى 100000 جنيه.","error");
+  input.focus();
+  return;
+ }
+ button.disabled=true;
+ button.textContent="جاري الحفظ...";
+ try{
+  const {data,error}=await db
+   .from("souqi_platform_settings")
+   .update({commission_per_order:amount,updated_at:new Date().toISOString()})
+   .eq("id",true)
+   .select("commission_per_order")
+   .maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("لم يتم تحديث الإعداد. تأكد أنك داخل بحساب المالك الرئيسي وأن سكربت قاعدة البيانات تم تشغيله.");
+  showMessage("تم حفظ العمولة الجديدة: "+formatMoney(data.commission_per_order)+" لكل طلب جديد.");
+  await loadPlatformCommissionSummary();
+ }catch(error){
+  showMessage("فشل حفظ العمولة: "+(error.message||"خطأ غير معروف"),"error");
+ }finally{
+  button.disabled=false;
+  button.textContent="💾 حفظ قيمة العمولة";
+ }
+}
+
+/* شبكة المسوقين بالعمولة */
+let affiliatesData=[];
+let affiliateEarningsData=[];
+
+function safeAffiliateText(value){return escapeHTML(value??'');}
+
+async function loadAffiliateDashboard(){
+ await Promise.all([loadAffiliates(),loadAffiliateEarnings()]);
+}
+
+async function loadAffiliates(){
+ const box=$("affiliatesList");
+ if(box)box.innerHTML='<div class="empty">جاري تحميل المسوقين...</div>';
+ const {data,error}=await db.rpc('owner_list_affiliates');
+ if(error){if(box)box.textContent='تعذر تحميل المسوقين: '+error.message;return;}
+ affiliatesData=Array.isArray(data)?data:[];
+ const active=affiliatesData.filter(a=>a.is_active);
+ const affiliateSelect=$("affiliateSelect");
+ if(affiliateSelect){
+  affiliateSelect.innerHTML='<option value="">اختر المسوق</option>'+active.map(a=>`<option value="${Number(a.id)}">${safeAffiliateText(a.full_name)} — ${Number(a.commission_percent)}%</option>`).join('');
+ }
+ const storeSelect=$("affiliateStoreSelect");
+ if(storeSelect){
+  storeSelect.innerHTML='<option value="">اختر المتجر</option>'+storesData.map(st=>`<option value="${Number(st.id)}">${safeAffiliateText(st.name)} (#${Number(st.id)})</option>`).join('');
+ }
+ if(!box)return;
+ if(!affiliatesData.length){box.innerHTML='<div class="empty">لا يوجد مسوقون حتى الآن. أضف أول مسوق من النموذج أعلاه.</div>';return;}
+ box.innerHTML=affiliatesData.map(a=>`
+  <div class="store-card" style="margin:10px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:#fff">
+   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+    <strong>${safeAffiliateText(a.full_name)}</strong>
+    <span class="status ${a.is_active?'active':'inactive'}">${a.is_active?'نشط':'موقوف'}</span>
+   </div>
+   <div class="commission-help">كود الإحالة: <b>${safeAffiliateText(a.referral_code)}</b> · الهاتف: ${safeAffiliateText(a.phone||'—')} · النسبة: ${Number(a.commission_percent)}%</div>
+   <div class="commission-help">متاجر مرتبطة: ${Number(a.stores_count||0)} · مستحقات معلقة: ${formatMoney(a.pending_total||0)} · مدفوع: ${formatMoney(a.paid_total||0)}</div>
+   <button class="${a.is_active?'red':'primary'} small-btn" style="margin-top:9px" onclick="setAffiliateActive(${Number(a.id)},${a.is_active?'false':'true'})">${a.is_active?'إيقاف المسوق':'تفعيل المسوق'}</button>
+  </div>`).join('');
+}
+
+async function createAffiliate(){
+ const name=$("affiliateName").value.trim();
+ const phone=$("affiliatePhone").value.trim();
+ const percent=Number($("affiliatePercent").value);
+ const button=$("addAffiliateBtn");
+ if(name.length<2||!Number.isFinite(percent)||percent<0||percent>100){showMessage('اكتب اسمًا صحيحًا وحدد نسبة بين صفر و100%.','error');return;}
+ button.disabled=true;button.textContent='جاري الإضافة...';
+ try{
+  const {data,error}=await db.rpc('owner_create_affiliate',{p_full_name:name,p_phone:phone||null,p_commission_percent:percent});
+  if(error)throw error;
+  $("affiliateName").value='';$("affiliatePhone").value='';
+  showMessage('تمت إضافة المسوق وإنشاء كود إحالة خاص به: '+(data?.referral_code||''));
+  await loadAffiliates();
+ }catch(error){showMessage('تعذر إضافة المسوق: '+error.message,'error');}
+ finally{button.disabled=false;button.textContent='➕ إضافة مسوق';}
+}
+
+async function assignAffiliateStore(){
+ const storeId=Number($("affiliateStoreSelect").value);
+ const affiliateId=Number($("affiliateSelect").value);
+ if(!storeId||!affiliateId){showMessage('اختر المتجر والمسوق أولًا.','error');return;}
+ try{
+  const {data,error}=await db.rpc('owner_assign_store_affiliate',{p_supermarket_id:storeId,p_affiliate_id:affiliateId});
+  if(error)throw error;
+  showMessage(data||'تم ربط المتجر بالمسوق.');
+ }catch(error){showMessage('تعذر ربط المتجر: '+error.message,'error');}
+}
+
+async function setAffiliateActive(id,isActive){
+ if(!confirm(isActive?'تفعيل هذا المسوق؟':'إيقاف هذا المسوق؟'))return;
+ const {data,error}=await db.rpc('owner_set_affiliate_active',{p_affiliate_id:id,p_is_active:isActive});
+ if(error){showMessage('تعذر تحديث حالة المسوق: '+error.message,'error');return;}
+ showMessage(data||'تم تحديث حالة المسوق.');
+ await loadAffiliates();
+}
+
+async function loadAffiliateEarnings(){
+ const box=$("affiliateEarningsList");
+ if(box)box.innerHTML='<div class="empty">جاري تحميل الاستحقاقات...</div>';
+ const status=$("affiliateEarningsFilter")?.value||null;
+ const {data,error}=await db.rpc('owner_list_affiliate_earnings',{p_status:status||null});
+ if(error){if(box)box.textContent='تعذر تحميل الاستحقاقات: '+error.message;return;}
+ affiliateEarningsData=Array.isArray(data)?data:[];
+ if(!box)return;
+ if(!affiliateEarningsData.length){box.innerHTML='<div class="empty">لا توجد استحقاقات في هذا التصنيف حتى الآن.</div>';return;}
+ box.innerHTML=affiliateEarningsData.map(e=>`
+  <div style="margin:10px 0;padding:13px;border:1px solid var(--border);border-radius:14px;background:#fff">
+   <strong>${safeAffiliateText(e.affiliate_name)}</strong> — ${formatMoney(e.earning_amount)}
+   <div class="commission-help">المتجر: ${safeAffiliateText(e.store_name)} (#${Number(e.supermarket_id)}) · الطلب: ${safeAffiliateText(e.order_id)}</div>
+   <div class="commission-help">عمولة المنصة: ${formatMoney(e.platform_commission_amount)} · حصة المسوق: ${Number(e.commission_percent)}% · التاريخ: ${formatDate(e.created_at)}</div>
+   <div class="commission-help">الحالة: ${e.status==='paid'?'مدفوع':e.status==='cancelled'?'ملغي':'معلّق'} ${e.paid_at?' · تاريخ التسوية: '+formatDate(e.paid_at):''}</div>
+   ${e.status==='pending'?`<button class="primary small-btn" style="margin-top:8px" onclick="markAffiliatePaid(${Number(e.id)})">تسجيل كمدفوع</button>`:''}
+  </div>`).join('');
+}
+
+async function markAffiliatePaid(id){
+ if(!confirm('هل تم تحويل مستحقات المسوق بالفعل وتريد تسجيلها كمدفوعة؟'))return;
+ const {data,error}=await db.rpc('owner_mark_affiliate_earning_paid',{p_earning_id:id});
+ if(error){showMessage('تعذر تسجيل التسوية: '+error.message,'error');return;}
+ showMessage(data||'تم تسجيل الاستحقاق كمدفوع.');
+ await loadAffiliateDashboard();
+}
+
+
+/* تنقل الأقسام مثل تطبيق المدير */
+function showOwnerSection(sectionId){
+ const sections=Array.from(document.querySelectorAll('#dashboard > section'));
+ sections.forEach(section=>{section.classList.add('owner-tab-panel');section.classList.toggle('owner-tab-active',section.id===sectionId);});
+ document.querySelectorAll('.quick-nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+sectionId));
+ const selected=document.getElementById(sectionId);if(selected)selected.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.quick-nav a[href^="#"]').forEach(a=>a.addEventListener('click',event=>{event.preventDefault();showOwnerSection(a.getAttribute('href').slice(1));}));
+
+/* طلبات إنشاء المتاجر الجديدة */
+async function loadStoreCreationRequests(){
+ const box=$('storeCreationRequestsList');if(!box)return;box.innerHTML='<div class="empty">جاري تحميل الطلبات...</div>';
+ const {data,error}=await db.rpc('owner_list_store_creation_requests');
+ if(error){box.textContent='تعذر تحميل الطلبات: '+error.message;return;}
+ const rows=Array.isArray(data)?data:[];box.replaceChildren();const badge=$('storeCreationRequestCount');if(badge)badge.textContent=String(rows.length);
+ if(!rows.length){box.innerHTML='<div class="empty">لا توجد طلبات إنشاء متاجر معلقة.</div>';return;}
+ rows.forEach(r=>{const card=document.createElement('div');card.className='request';const title=document.createElement('h4');title.textContent='طلب إنشاء متجر: '+(r.store_name||'متجر جديد');const info=document.createElement('div');info.className='info';info.textContent='اسم المدير: '+(r.manager_name||'غير محدد')+' · البريد: '+(r.email||'غير متاح')+' · حساب المدير: '+r.user_id+' · رابط المتجر: '+(r.store_slug||'—')+' · النشاط: '+(r.store_type||'عام')+' · التاريخ: '+formatDate(r.created_at);const actions=document.createElement('div');actions.className='inline-actions';const approve=document.createElement('button');approve.className='green';approve.textContent='✓ موافقة وإنشاء المتجر';approve.onclick=()=>reviewStoreCreationRequest(r.id,'approved');const reject=document.createElement('button');reject.className='red';reject.textContent='✕ رفض الطلب';reject.onclick=()=>reviewStoreCreationRequest(r.id,'rejected');actions.append(approve,reject);card.append(title,info,actions);box.appendChild(card);});
+}
+async function reviewStoreCreationRequest(requestId,decision){
+ const approving=decision==='approved';if(!confirm(approving?'سيتم إنشاء المتجر وربطه بحساب المدير. هل توافق؟':'هل أنت متأكد من رفض طلب إنشاء المتجر؟'))return;
+ const {data,error}=await db.rpc('owner_review_store_creation_request',{p_request_id:requestId,p_decision:decision});
+ if(error){showMessage('تعذر تنفيذ القرار: '+error.message,'error');return;}
+ showMessage(approving?'تمت الموافقة وإنشاء المتجر وربطه بحساب المدير.':'تم رفض طلب إنشاء المتجر.');
+ await Promise.all([loadStoreCreationRequests(),loadData(),loadManagerAccounts()]);
+}
+
+/* حسابات المديرين */
+async function loadManagerAccounts(){
+ const box=$('managerAccountsList');if(!box)return;box.innerHTML='<div class="empty">جاري تحميل الحسابات...</div>';
+ const {data,error}=await db.rpc('owner_list_manager_accounts');
+ if(error){box.textContent='تعذر تحميل حسابات المديرين: '+error.message;return;}
+ const rows=Array.isArray(data)?data:[];box.replaceChildren();if(!rows.length){box.innerHTML='<div class="empty">لا توجد حسابات مديرين مسجلة بعد.</div>';return;}
+ rows.forEach(r=>{const card=document.createElement('div');card.className='store-card';const h=document.createElement('h4');h.textContent=r.display_name||'مدير بدون اسم';const meta=document.createElement('p');meta.className='commission-help';meta.textContent='البريد: '+(r.email||'غير متاح')+' · user ID: '+r.user_id;const detail=document.createElement('p');detail.className='commission-help';detail.textContent='المتجر: '+(r.store_name||'لم تتم الموافقة على متجر بعد')+' · آخر دخول: '+(r.last_login?new Date(r.last_login).toLocaleString('ar-EG'):'غير مسجل')+' · مرات الدخول: '+Number(r.logins_count||0);card.append(h,meta,detail);box.appendChild(card);});
+}
+
+/* عمولة كل متجر وتسوية المبالغ بعد تأكيد المالك */
+async function loadStoreCommissionBalances(){
+ const box=$('storeCommissionsList');if(!box)return;box.innerHTML='<div class="empty">جاري تحميل الأرصدة...</div>';
+ const [balances,payments]=await Promise.all([db.rpc('owner_list_store_commission_balances'),db.rpc('owner_list_store_commission_payments')]);
+ if(balances.error){box.textContent='تعذر تحميل الأرصدة: '+balances.error.message;return;}
+ const rows=Array.isArray(balances.data)?balances.data:[];box.replaceChildren();
+ if(!rows.length){box.innerHTML='<div class="empty">لا توجد متاجر.</div>';}
+ rows.forEach(r=>{const card=document.createElement('div');card.className='store-card';card.style.margin='10px 0';const title=document.createElement('h4');title.textContent=(r.store_name||'متجر')+' (#'+r.supermarket_id+')';const stats=document.createElement('p');stats.className='commission-help';stats.textContent='الطلبات المسلّمة غير المسوّاة: '+Number(r.delivered_count||0)+' · المستحق: '+formatMoney(r.amount_due||0)+' · إجمالي ما تم تسويته: '+formatMoney(r.amount_paid||0);const label=document.createElement('label');label.textContent='العمولة لكل طلب تم تسليمه (جنيه)';const input=document.createElement('input');input.type='number';input.min='0';input.step='0.01';input.value=Number(r.commission_per_order||0).toFixed(2);const save=document.createElement('button');save.className='primary small-btn';save.textContent='حفظ عمولة هذا المتجر';save.onclick=async()=>{const amount=Number(input.value);if(!Number.isFinite(amount)||amount<0)return alert('اكتب قيمة عمولة صحيحة.');const {error}=await db.rpc('owner_set_store_commission',{p_store_id:String(r.supermarket_id),p_commission_per_order:amount});if(error)return showMessage('تعذر حفظ العمولة: '+error.message,'error');showMessage('تم حفظ العمولة للمتجر '+(r.store_name||r.supermarket_id));await loadStoreCommissionBalances();};const settle=document.createElement('button');settle.className='green small-btn';settle.textContent='تأكيد استلام العمولة وتسوية الرصيد';settle.disabled=Number(r.amount_due||0)<=0;settle.onclick=async()=>{const amount=Number(r.amount_due||0);const count=Number(r.delivered_count||0);if(!confirm('تأكيد مهم: هل استلمت بالفعل '+formatMoney(amount)+' من متجر '+(r.store_name||r.supermarket_id)+' مقابل '+count+' طلبًا مسلّمًا؟ سيتم تسوية الرصيد مع الاحتفاظ بسجل الدفع.'))return;const {data,error}=await db.rpc('owner_clear_store_commission_balance',{p_store_id:String(r.supermarket_id)});if(error)return showMessage('تعذر تسوية الرصيد: '+error.message,'error');showMessage(data||'تم تسجيل استلام العمولة وتسوية الرصيد.');await loadStoreCommissionBalances();};card.append(title,stats,label,input,save,settle);box.appendChild(card);});
+ const payBox=$('storeCommissionPaymentsList');if(!payBox)return; if(payments.error){payBox.textContent='تعذر تحميل إشعارات الدفع: '+payments.error.message;return;}const pRows=Array.isArray(payments.data)?payments.data:[];payBox.replaceChildren();if(!pRows.length){payBox.innerHTML='<div class="empty">لا توجد إشعارات دفع.</div>';return;}pRows.forEach(p=>{const card=document.createElement('div');card.className='request';const title=document.createElement('h4');title.textContent='إشعار دفع من '+(p.store_name||'متجر');const info=document.createElement('p');info.className='info';info.textContent='المبلغ: '+formatMoney(p.amount)+' · الطلبات المسلّمة: '+Number(p.delivered_count||0)+' · الحالة: '+(p.status==='confirmed'?'تم التأكيد':'ينتظر المراجعة')+' · تاريخ الإشعار: '+formatDate(p.created_at);card.append(title,info);if(p.status==='pending'){const btn=document.createElement('button');btn.className='green';btn.textContent='تأكيد استلام الدفع وتسوية الرصيد';btn.onclick=async()=>{if(!confirm('هل استلمت بالفعل '+formatMoney(p.amount)+' من متجر '+(p.store_name||'')+'؟ سيتم تسوية الطلبات المسددة حتى وقت الإشعار مع الاحتفاظ بالسجل.'))return;const {data,error}=await db.rpc('owner_confirm_store_commission_payment',{p_payment_id:p.id});if(error)return showMessage('تعذر تأكيد الدفع: '+error.message,'error');showMessage(data||'تم تأكيد الدفع.');await loadStoreCommissionBalances();};card.appendChild(btn);}payBox.appendChild(card);});
+}
+
+/* بيانات الدفع */
+async function loadPaymentSettings(){
+ const {data,error}=await db
+  .from("subscription_payment_settings")
+  .select("id,account_name,transfer_number,payment_instructions")
+  .eq("id",1)
+  .maybeSingle();
+
+ if(error){
+  showMessage("تعذر تحميل بيانات الدفع: "+error.message,"error");
+  return;
+ }
+
+ $("paymentAccountName").value=data?.account_name||"";
+ $("paymentTransferNumber").value=data?.transfer_number||"";
+ $("paymentInstructions").value=data?.payment_instructions||"";
+}
+
+async function savePaymentSettings(){
+ const accountName=$("paymentAccountName").value.trim();
+ const transferNumber=$("paymentTransferNumber").value.trim();
+ const instructions=$("paymentInstructions").value.trim();
+
+ if(!accountName||!transferNumber){
+  showMessage("اكتب اسم صاحب الحساب ورقم التحويل على الأقل","error");
+  return;
+ }
+
+ const {error}=await db.rpc("admin_save_subscription_payment_settings",{
+  p_account_name:accountName,
+  p_transfer_number:transferNumber,
+  p_payment_instructions:instructions
+ });
+
+ if(error){
+  showMessage("فشل حفظ بيانات الدفع: "+error.message,"error");
+  return;
+ }
+
+ showMessage("تم حفظ بيانات الدفع بنجاح");
+ await loadPaymentSettings();
+}
+
+/* الطلبات القديمة - عرض فقط */
+async function loadSubscriptionRequests(){
+ const container=$("subscriptionRequestsList");
+ container.innerHTML='<div class="empty">جاري تحميل الطلبات القديمة...</div>';
+
+ const {data,error}=await db
+  .from("supermarket_subscription_requests")
+  .select("id,supermarket_id,monthly_price,status,created_at")
+  .order("created_at",{ascending:false})
+  .limit(30);
+
+ if(error){
+  container.innerHTML='<div class="empty">تعذر تحميل الطلبات القديمة</div>';
+  return;
+ }
+
+ subscriptionRequestsData=data||[];
+ renderSubscriptionRequests();
+}
+
+function renderSubscriptionRequests(){
+ const container=$("subscriptionRequestsList");
+
+ if(!subscriptionRequestsData.length){
+  container.innerHTML=
+   '<div class="empty"><div class="empty-icon">🗂️</div>لا توجد طلبات قديمة محفوظة</div>';
+  return;
+ }
+
+ container.replaceChildren();
+
+ subscriptionRequestsData.forEach(request=>{
+  const store=storesData.find(s=>String(s.id)===String(request.supermarket_id));
+  const card=document.createElement("div");
+  card.className="request";
+
+  const title=document.createElement("h4");
+  title.textContent=store?.name||("متجر رقم "+request.supermarket_id);
+
+  const badge=document.createElement("span");
+  badge.className="status "+
+   (request.status==="approved"?"approved":
+    request.status==="rejected"?"rejected":"pending");
+  badge.textContent="حالة الطلب القديم: "+request.status;
+
+  const info=document.createElement("div");
+  info.className="info";
+  info.textContent=
+   "رقم الطلب: "+request.id+
+   " | السعر: "+formatMoney(request.monthly_price)+
+   " | التاريخ: "+formatDate(request.created_at);
+
+  card.append(title,badge,info);
+  container.appendChild(card);
+ });
+}
+
+/* الإحصائيات */
+function updateStats(){
+ $("storesCount").textContent=storesData.length;
+
+ const now=Date.now();
+
+ const active=subscriptionsData.filter(s=>{
+  if(s.status!=="active")return false;
+  if(!s.expires_at)return true;
+  const expiry=new Date(s.expires_at).getTime();
+  return Number.isFinite(expiry)&&expiry>now;
+ }).length;
+
+ $("activeCount").textContent=active;
+ $("inactiveCount").textContent=Math.max(0,subscriptionsData.length-active);
+
+ const latest=new Map();
+
+ priceApprovalsData.forEach(a=>{
+  const key=String(a.supermarket_id);
+  if(!latest.has(key))latest.set(key,a);
+ });
+
+ $("pricePendingCount").textContent=
+  [...latest.values()].filter(a=>a.status==="pending").length;
+
+ $("requestsCount").textContent=joinRequestsData.length;
+}
+
+/* عرض المتاجر */
+function renderStores(){
+ const container=$("storesList");
+ const search=($("storeSearch")?.value||"").trim().toLowerCase();
+
+ const filtered=storesData.filter(store=>{
+  const name=String(store.name||"").toLowerCase();
+  const id=String(store.id||"").toLowerCase();
+  return name.includes(search)||id.includes(search);
+ });
+
+ if(!filtered.length){
+  container.innerHTML=
+   '<div class="empty"><div class="empty-icon">🏪</div>'+
+   (storesData.length?"لا توجد نتائج مطابقة للبحث":"لا توجد متاجر حتى الآن")+
+   '</div>';
+  return;
+ }
+
+ container.replaceChildren();
+
+ filtered.forEach(store=>{
+  const sub=getSubscription(store.id);
+  const plan=getPlan(store.id);
+  const approval=getLatestApproval(store.id);
+
+  const card=document.createElement("div");
+  card.className="store";
+
+  const head=document.createElement("div");
+  head.className="store-head";
+
+  const title=document.createElement("h3");
+  title.textContent=store.name||"سوبر ماركت";
+
+  const status=document.createElement("span");
+  status.className="status "+statusClass(sub);
+  status.textContent=getStatus(sub);
+
+  head.append(title,status);
+
+  const infoGrid=document.createElement("div");
+  infoGrid.className="store-info-grid";
+
+  function addInfoBox(label,value){
+   const box=document.createElement("div");
+   box.className="info-box";
+   const small=document.createElement("small");
+   small.textContent=label;
+   const strong=document.createElement("strong");
+   strong.textContent=value;
+   box.append(small,strong);
+   infoGrid.appendChild(box);
+  }
+
+  addInfoBox("رقم المتجر",String(store.id));
+  addInfoBox("بداية الاشتراك",formatDate(sub?.started_at));
+  addInfoBox("نهاية الاشتراك",formatDate(sub?.expires_at));
+  addInfoBox("آخر تحديث",formatDate(sub?.updated_at));
+  addInfoBox("حالة الاشتراك",getStatus(sub));
+  addInfoBox("السعر الشهري",plan?formatMoney(plan.monthly_price):"غير محدد");
+
+  const priceBox=document.createElement("div");
+  priceBox.className="price-box";
+
+  const priceTitle=document.createElement("div");
+  priceTitle.className="price-heading";
+  priceTitle.textContent="سعر الاشتراك الشهري وموافقة المدير";
+
+  const price=document.createElement("div");
+  price.className="price-number";
+  price.textContent=plan?formatMoney(plan.monthly_price):"لم يتم تحديد السعر";
+
+  const approvalBadge=document.createElement("span");
+  approvalBadge.className="status "+approvalClass(approval?.status);
+  approvalBadge.textContent=approvalLabel(approval?.status);
+
+  const approvalInfo=document.createElement("div");
+  approvalInfo.className="info";
+  approvalInfo.textContent=approval
+   ?"آخر سعر مرسل: "+formatMoney(approval.monthly_price)+
+    " | تاريخ الإرسال: "+formatDate(approval.created_at)
+   :"حدد السعر أولًا لإرساله إلى مدير المتجر.";
+
+  const priceDetails=document.createElement("div");
+  priceDetails.className="price-details";
+  priceDetails.append(approvalBadge);
+
+  priceBox.append(priceTitle,price,priceDetails,approvalInfo);
+
+  const actions=document.createElement("div");
+  actions.className="store-actions";
+
+  const priceBtn=document.createElement("button");
+  priceBtn.className="primary";
+  priceBtn.textContent="💰 تحديد / تعديل السعر";
+  priceBtn.onclick=()=>setStorePrice(store.id,store.name||"المتجر");
+
+  const activateBtn=document.createElement("button");
+  activateBtn.className="green";
+  activateBtn.textContent=sub?"✓ تفعيل / تجديد الاشتراك":"✓ تفعيل الاشتراك";
+
+  const canActivate=
+   approval?.status==="approved"&&
+   plan&&
+   Number(plan.monthly_price)===Number(approval.monthly_price);
+
+  activateBtn.disabled=!canActivate;
+  activateBtn.title=canActivate
+   ?"تفعيل الاشتراك بعد موافقة المدير"
+   :"لن يتاح التفعيل إلا بعد موافقة المدير على السعر الحالي";
+
+  activateBtn.onclick=()=>activateSubscription(store.id);
+
+  const cancelBtn=document.createElement("button");
+  cancelBtn.className="red";
+  cancelBtn.textContent="إلغاء الاشتراك";
+  cancelBtn.disabled=!sub||sub.status!=="active";
+  cancelBtn.onclick=()=>cancelSubscription(store.id,store.name||"هذا المتجر");
+
+  actions.append(priceBtn,activateBtn,cancelBtn);
+  card.append(head,infoGrid,priceBox,actions);
+  container.appendChild(card);
+ });
+}
+
+/* التفعيل بعد الموافقة فقط */
+async function activateSubscription(storeId){
+ const approval=getLatestApproval(storeId);
+ const plan=getPlan(storeId);
+ const store=storesData.find(s=>String(s.id)===String(storeId));
+
+ if(!approval||approval.status!=="approved"){
+  showMessage("لا يمكن التفعيل قبل موافقة مدير المتجر على السعر","error");
+  return;
+ }
+
+ if(!plan||Number(plan.monthly_price)!==Number(approval.monthly_price)){
+  showMessage("السعر الحالي لا يطابق السعر الذي وافق عليه المدير","error");
+  return;
+ }
+
+ const price=Number(approval.monthly_price);
+
+ if(!confirm(
+  "هل تريد تفعيل أو تجديد اشتراك "+
+  (store?.name||"المتجر")+
+  " بسعر "+formatMoney(price)+
+  " لمدة شهر؟"
+ ))return;
+
+ const {data,error}=await db.rpc("admin_activate_monthly_subscription",{
+  p_supermarket_id:storeId,
+  p_monthly_price:price
+ });
+
+ if(error){
+  showMessage("فشل تفعيل الاشتراك: "+error.message,"error");
+  return;
+ }
+
+ showMessage(data||"تم تفعيل الاشتراك بنجاح");
+ await loadData();
+}
+
+async function cancelSubscription(storeId,storeName){
+ if(!confirm(
+  "هل أنت متأكد من إلغاء اشتراك "+storeName+
+  "؟ سيتم إيقاف استقبال الطلبات الجديدة."
+ ))return;
+
+ const {data,error}=await db.rpc("admin_cancel_monthly_subscription",{
+  p_supermarket_id:storeId
+ });
+
+ if(error){
+  showMessage("فشل إلغاء الاشتراك: "+error.message,"error");
+  return;
+ }
+
+ showMessage(data||"تم إلغاء الاشتراك");
+ await loadData();
+}
+
+/* متابعة الجلسة */
+db.auth.onAuthStateChange(event=>{
+ if(event==="SIGNED_OUT"){
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  $("headerLogout").classList.add("hidden");
+ }
+});
+
+checkUser();
+
+/* ===== Souqi PWA ===== */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+</script>
+
+</body>
+</html>
