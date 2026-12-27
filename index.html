@@ -258,6 +258,7 @@ html[data-theme="dark"] .storefront-banner{background:linear-gradient(135deg,#10
 
 
 /* ===== Souqi polish v2 (design pass) ===== */
+#deliveryFeePreview{background:#eef8f4;border-color:#cfe9df;color:#1c6b56;font-weight:600}
 :root{
   --font-ui:"Tajawal","Segoe UI",Arial,sans-serif;
   --shadow-lg:0 18px 44px rgba(16,47,69,.12);
@@ -436,6 +437,7 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
         <label class="delivery-check"><input type="checkbox" id="deliveryRequested"><span>أريد خدمة توصيل الطلب إلى المنزل</span></label>
         <p>سيحدد مدير المتجر سعر التوصيل. ستظهر لك قيمة التوصيل لتوافق عليها أو ترفضها من متابعة الطلب.</p>
       </div>
+      <div class="notice" id="deliveryFeePreview" hidden></div>
       <div class="notice">راجع المنتجات وبياناتك قبل الإرسال. لا يتم إضافة رسوم توصيل إلى الإجمالي إلا بعد تحديدها وعرضها عليك.</div>
       <button class="btn btn-primary" id="sendOrderBtn" type="button">تأكيد وإرسال الطلب <span aria-hidden="true">←</span></button>
     </section>
@@ -1095,6 +1097,7 @@ function showCart() {
   const total = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
   $("total").textContent = money(total);
   updateCartBadge();
+  refreshDeliveryFeePreview();
 }
 
 function changeQuantity(index, amount) {
@@ -1534,6 +1537,55 @@ document.querySelectorAll("[data-toggle-password]").forEach(button=>button.addEv
   applyTheme(saved==="dark"?"dark":"light");
   button.addEventListener("click",()=>applyTheme(root.getAttribute("data-theme")==="dark"?"light":"dark"));
 })();
+/* ===== Souqi delivery fee preview ===== */
+let souqiFeeCache = {};
+
+function souqiCartMarketId() {
+  if (Array.isArray(cart) && cart.length && cart[0].supermarket_id != null) {
+    return String(cart[0].supermarket_id);
+  }
+  const select = $("marketSelect");
+  return select && select.value ? String(select.value) : "";
+}
+
+async function refreshDeliveryFeePreview() {
+  const box = $("deliveryFeePreview");
+  if (!box) return;
+  const checkbox = $("deliveryRequested");
+  const on = checkbox && checkbox.checked;
+  const marketId = souqiCartMarketId();
+  if (!on || !marketId || !(Array.isArray(cart) && cart.length)) {
+    box.hidden = true;
+    return;
+  }
+
+  if (souqiFeeCache[marketId] === undefined) {
+    try {
+      const result = await supabase.rpc("souqi_store_delivery_fee", { p_supermarket_id: Number(marketId) });
+      souqiFeeCache[marketId] = result.error ? null : Number(result.data || 0);
+    } catch (error) {
+      souqiFeeCache[marketId] = null;
+    }
+  }
+
+  const fee = souqiFeeCache[marketId];
+  if (fee === null || fee === undefined || !Number.isFinite(fee)) {
+    box.hidden = true;
+    return;
+  }
+
+  const productsTotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+  box.hidden = false;
+  box.textContent = fee > 0
+    ? "سعر التوصيل من المتجر: " + money(fee) + " جنيه • الإجمالي مع التوصيل: " + money(productsTotal + fee) + " جنيه. السعر النهائي يأكده المتجر بعد الطلب."
+    : "المتجر لم يحدد سعر التوصيل بعد. سيظهر لك السعر بعد الطلب لتوافق عليه أو ترفضه.";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const checkbox = $("deliveryRequested");
+  if (checkbox) checkbox.addEventListener("change", refreshDeliveryFeePreview);
+});
+
 /* ===== Souqi live tracking (auto refresh) ===== */
 const SOUQI_FLOW = [
   { label: "تم إرسال الطلب", match: ["جديد","new","pending","قيد المراجعة","بانتظار"] },
