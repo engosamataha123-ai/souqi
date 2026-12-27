@@ -641,6 +641,31 @@ nav button{transition:color .2s ease,background .2s ease}
 .stat-card.today .stat-value{color:#0b7a63}
 .stat-card.today-money .stat-value{color:#b8860b}
 .souqi-toast.show{opacity:1;transform:none}
+
+/* الوضع الليلي */
+.theme-toggle{width:42px;height:42px;flex:none;border:1px solid rgba(255,255,255,.24);border-radius:13px;background:rgba(255,255,255,.14);color:#f7d36b;display:grid;place-items:center;font-size:19px;cursor:pointer;transition:transform .18s,background .18s}
+.theme-toggle:active{transform:scale(.93)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0f1a21;--white:#16242c;--text:#e6edf0;--muted:#9fb0b9;--border:#2c3f49;--green-soft:#12332c;--line:#2c3f49;--navy:#d9eee9;--navy2:#b9d8d0;--navy3:#9fc4bc;--mint:#183d36}
+html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+html[data-theme="dark"] header,html[data-theme="dark"] .top-header{background:linear-gradient(135deg,#0d2330,#12454c)}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .card,html[data-theme="dark"] .item,html[data-theme="dark"] .stat,html[data-theme="dark"] .store,html[data-theme="dark"] .login-wrap,html[data-theme="dark"] .login-panel,html[data-theme="dark"] .welcome,html[data-theme="dark"] .quick-nav a,html[data-theme="dark"] nav button,html[data-theme="dark"] .header-pill,html[data-theme="dark"] .header-tag{background:var(--white);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#12202a;color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7d8f98}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong{color:#e9f1f4}
+html[data-theme="dark"] p,html[data-theme="dark"] small,html[data-theme="dark"] label,html[data-theme="dark"] .muted{color:var(--muted)}
+html[data-theme="dark"] table,html[data-theme="dark"] tr,html[data-theme="dark"] td,html[data-theme="dark"] th{background:transparent;color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .btn-light,html[data-theme="dark"] button.secondary{background:#1b2c35;color:#dbe6ea;border-color:var(--border)}
+html[data-theme="dark"] nav{background:var(--white);border-color:var(--border)}
+html[data-theme="dark"] .stat-card,html[data-theme="dark"] .quick-action,html[data-theme="dark"] .section-icon,html[data-theme="dark"] .stat-icon,html[data-theme="dark"] .quick-icon,html[data-theme="dark"] .brand-logo{background:#1b2c35;border-color:var(--border);color:#cfe3e8}
+html[data-theme="dark"] .badge{background:#1b2c35;color:#cfe3e8;border-color:var(--border)}
+html[data-theme="dark"] button.delete{background:#3a1f22;color:#ff9a9a;border-color:#5a2b30}
+html[data-theme="dark"] .souqi-toast{background:#173a30;color:#bff0e2;border-color:#245a49}
+html[data-theme="dark"] .souqi-toast.error{background:#3a1f22;color:#ffc0c0;border-color:#5a2b30}
+html[data-theme="dark"] .quick-action small,html[data-theme="dark"] .stat-card small{color:var(--muted)}
+html[data-theme="dark"] .header-pill{background:rgba(255,255,255,.12);color:#dff0ea}
+html[data-theme="dark"] #status{background:#173a30;color:#bff0e2;border-color:#245a49}
+html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.12)}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -680,6 +705,7 @@ nav button{transition:color .2s ease,background .2s ease}
         </div>
       </div>
       <div class="header-pill">✦ لوحة الإدارة</div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="الوضع الليلي" title="الوضع الليلي"><span id="themeToggleIcon" aria-hidden="true">☀️</span></button>
     </div>
 
     <div class="header-welcome">
@@ -3403,5 +3429,24 @@ function alert(message) { souqiToast(message); }
 
 </script>
 
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  var icon=document.getElementById('themeToggleIcon');
+  if(!btn||!icon)return;
+  var saved='light';
+  try{saved=localStorage.getItem('souqi_admin_theme')||'light';}catch(e){}
+  function apply(t){
+    var dark=t==='dark';
+    root.setAttribute('data-theme',dark?'dark':'light');
+    icon.textContent=dark?'\u{1F319}':'\u2600\uFE0F';
+    try{localStorage.setItem('souqi_admin_theme',dark?'dark':'light');}catch(e){}
+  }
+  apply(saved==='dark'?'dark':'light');
+  btn.addEventListener('click',function(){apply(root.getAttribute('data-theme')==='dark'?'light':'dark');});
+})();
+</script>
 </body>
 </html>

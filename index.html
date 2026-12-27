@@ -86,9 +86,9 @@ main{padding:16px 14px 0}
 .favorite-btn.active{color:#e05a69;border-color:#f5d5d9;background:#fff5f6}
 .product-name{font-size:12px;font-weight:800;line-height:1.55;color:#263e4d;min-height:37px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .product-store{font-size:10px;color:#87959d;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;padding-top:9px;border-top:1px solid #f5f6f7}
+.product-bottom{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:auto;padding-top:9px;border-top:1px solid #f5f6f7}
 .price{color:var(--teal);font-weight:900;font-size:14px;white-space:nowrap}
-.add-btn{border:0;background:linear-gradient(135deg,var(--teal),#0a9275);color:#fff;border-radius:11px;padding:9px 10px;font-size:11px;font-weight:bold;box-shadow:0 5px 12px rgba(8,126,103,.14)}
+.add-btn{border:0;background:linear-gradient(135deg,var(--teal),#0a9275);color:#fff;border-radius:12px;padding:11px 10px;font-size:12px;font-weight:900;width:100%;box-shadow:0 5px 12px rgba(8,126,103,.14)}
 .add-btn:disabled{opacity:.55}
 .empty-state{grid-column:1/-1;text-align:center;padding:28px 12px;color:var(--muted);background:#f8fafb;border:1px dashed #dce5e9;border-radius:15px;font-size:13px;line-height:1.8}
 .empty-icon{font-size:30px;display:block;margin-bottom:6px}
@@ -191,8 +191,8 @@ body:not(.tab-home) .status-line{display:none}
 
 
 /* زر الوضع الليلي والنهاري */
-.theme-toggle{position:fixed;left:15px;top:46%;transform:translateY(-50%);z-index:10010;width:52px;height:52px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:linear-gradient(145deg,#fff,#edf3f5);color:#e5a21a;box-shadow:0 8px 24px rgba(16,47,69,.22);display:grid;place-items:center;font-size:25px;transition:transform .22s,background .22s,color .22s,box-shadow .22s;}
-.theme-toggle:active{transform:translateY(-50%) scale(.92)}
+.theme-toggle{width:44px;height:44px;flex:none;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.14);color:#f7d36b;display:grid;place-items:center;font-size:21px;transition:transform .22s,background .22s,color .22s;}
+.theme-toggle:active{transform:scale(.92)}
 .theme-toggle .theme-icon{line-height:1;display:block;transition:transform .25s}
 .theme-toggle:focus-visible{outline:3px solid var(--teal-2);outline-offset:4px}
 body,body *{transition-property:background-color,border-color,color,box-shadow;transition-duration:.16s;}
@@ -259,9 +259,27 @@ html[data-theme="dark"] .account-form label{color:#b7c8c8}
 html[data-theme="dark"] .customer-auth-tabs button{background:#243941;border-color:#40545e;color:#dce8e9}
 html[data-theme="dark"] .customer-auth-tabs button.active{background:#087e67;color:#fff}
 html[data-theme="dark"] .password-wrap button{background:#30434c;border-color:#50636c;color:#e4eeee}
-html[data-theme="dark"] .theme-toggle{background:linear-gradient(145deg,#263b48,#14232c);color:#f7d36b;border-color:#50636c;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+html[data-theme="dark"] .guest-bar{background:#2a2416;border-color:#4a3d1c;color:#f0d9a8}
+html[data-theme="dark"] .guest-bar button{background:#0b9a7b;color:#fff}
+html[data-theme="dark"] .bottom-nav{background:rgba(17,30,38,.97);border-color:#2c3f49}
+html[data-theme="dark"] .nav-btn{color:#8fa3ad}
+html[data-theme="dark"] .nav-btn.active{background:rgba(11,154,123,.18);color:#4fd1b0}
+html[data-theme="dark"] .top-cart{background:rgba(255,255,255,.1);color:#e6edf0;border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] .store-box{background:#16242c;border-color:#2c3f49}
+html[data-theme="dark"] .store-box select{color:#e6edf0;background:transparent}
+html[data-theme="dark"] .sort-select{background:#16242c;border-color:#2c3f49;color:#c2d0d5}
+html[data-theme="dark"] .chip{background:#16242c;border-color:#2c3f49;color:#c2d0d5}
+html[data-theme="dark"] .chip.active{background:#0b9a7b;border-color:#0b9a7b;color:#fff}
+html[data-theme="dark"] .empty-state{color:#93a7b0}
+html[data-theme="dark"] .section-sub{color:#93a7b0}
+html[data-theme="dark"] .product-card{background:#16242c;border-color:#2c3f49}
+html[data-theme="dark"] .product-visual{background:#12202a}
+html[data-theme="dark"] .cart-item{background:#16242c;border-color:#2c3f49}
+html[data-theme="dark"] .muted-note{color:#93a7b0}
+html[data-theme="dark"] .btn-light{background:#16242c;border-color:#2c3f49;color:#dbe6ea}
+html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.12);color:#f7d36b;border-color:rgba(255,255,255,.2)}
 html[data-theme="dark"] .storefront-banner{background:linear-gradient(135deg,#102b3a,#087e67)}
-@media(max-width:420px){.theme-toggle{left:10px;width:47px;height:47px;border-radius:16px;font-size:23px}}
+@media(max-width:420px){.theme-toggle{width:40px;height:40px;border-radius:13px;font-size:19px}}
 
 
 /* ===== Souqi polish v2 (design pass) ===== */
@@ -357,7 +375,6 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
 <meta name="twitter:image" content="https://engosamataha123-ai.github.io/souqi/cover-index.png">
 </head>
 <body>
-<button class="theme-toggle" id="themeToggle" type="button" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" id="themeToggleIcon" aria-hidden="true">☀️</span></button>
 <div class="app-shell">
   <header class="topbar" id="homeSection">
     <div class="topline">
@@ -368,6 +385,7 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
       <button class="top-cart" id="topCartBtn" type="button" aria-label="الانتقال إلى السلة">
         <span>🧺 السلة</span><span class="cart-pill" id="cartCount">0</span>
       </button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="الوضع الليلي" title="الوضع الليلي"><span class="theme-icon" id="themeToggleIcon" aria-hidden="true">☀️</span></button>
     </div>
     <div class="hero">
       <div class="hero-copy">

@@ -531,6 +531,22 @@ button{transition:transform .15s ease,box-shadow .15s ease}
 button:hover{box-shadow:0 8px 18px rgba(16,45,66,.12)}
 .quick-nav .nav-group-label{display:block;width:100%;font-size:11px;font-weight:900;letter-spacing:.3px;color:#7c8f9a;margin:12px 0 6px;padding:0 6px;opacity:.9}
 @media (min-width:760px){.quick-nav .nav-group-label{margin-top:6px}}
+
+/* الوضع الليلي */
+.theme-toggle{width:42px;height:42px;flex:none;border:1px solid rgba(255,255,255,.24);border-radius:13px;background:rgba(255,255,255,.14);color:#f7d36b;display:grid;place-items:center;font-size:19px;cursor:pointer;transition:transform .18s,background .18s}
+.theme-toggle:active{transform:scale(.93)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0f1a21;--white:#16242c;--text:#e6edf0;--muted:#9fb0b9;--border:#2c3f49;--green-soft:#12332c;--line:#2c3f49;--navy:#d9eee9;--navy2:#b9d8d0;--navy3:#9fc4bc;--mint:#183d36}
+html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+html[data-theme="dark"] header,html[data-theme="dark"] .top-header{background:linear-gradient(135deg,#0d2330,#12454c)}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .card,html[data-theme="dark"] .item,html[data-theme="dark"] .stat,html[data-theme="dark"] .store,html[data-theme="dark"] .login-wrap,html[data-theme="dark"] .login-panel,html[data-theme="dark"] .welcome,html[data-theme="dark"] .quick-nav a,html[data-theme="dark"] nav button,html[data-theme="dark"] .header-pill,html[data-theme="dark"] .header-tag{background:var(--white);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#12202a;color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7d8f98}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong{color:#e9f1f4}
+html[data-theme="dark"] p,html[data-theme="dark"] small,html[data-theme="dark"] label,html[data-theme="dark"] .muted{color:var(--muted)}
+html[data-theme="dark"] table,html[data-theme="dark"] tr,html[data-theme="dark"] td,html[data-theme="dark"] th{background:transparent;color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .btn-light,html[data-theme="dark"] button.secondary{background:#1b2c35;color:#dbe6ea;border-color:var(--border)}
+html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.12)}
+
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="سوقي">
@@ -559,6 +575,7 @@ button:hover{box-shadow:0 8px 18px rgba(16,45,66,.12)}
   <div class="header-right">
    <div class="header-tag">⚙️ الإدارة الرئيسية</div>
    <button class="header-logout hidden" id="headerLogout" onclick="logout()">تسجيل الخروج</button>
+   <button class="theme-toggle" id="themeToggle" type="button" aria-label="الوضع الليلي" title="الوضع الليلي"><span id="themeToggleIcon" aria-hidden="true">☀️</span></button>
   </div>
  </div>
 </header>
@@ -1824,5 +1841,24 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 
 </script>
 
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  var icon=document.getElementById('themeToggleIcon');
+  if(!btn||!icon)return;
+  var saved='light';
+  try{saved=localStorage.getItem('souqi_admin_theme')||'light';}catch(e){}
+  function apply(t){
+    var dark=t==='dark';
+    root.setAttribute('data-theme',dark?'dark':'light');
+    icon.textContent=dark?'\u{1F319}':'\u2600\uFE0F';
+    try{localStorage.setItem('souqi_admin_theme',dark?'dark':'light');}catch(e){}
+  }
+  apply(saved==='dark'?'dark':'light');
+  btn.addEventListener('click',function(){apply(root.getAttribute('data-theme')==='dark'?'light':'dark');});
+})();
+</script>
 </body>
 </html>
