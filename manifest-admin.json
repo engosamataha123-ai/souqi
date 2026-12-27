@@ -7,7 +7,7 @@
   "start_url": "./admin.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#f3f6f8",
   "theme_color": "#102d42",
   "icons": [

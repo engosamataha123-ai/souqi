@@ -143,6 +143,7 @@ main{padding:16px 14px 0}
 .toast.show{opacity:1;transform:translate(50%,0)}
 .skeleton{height:210px;border-radius:17px;background:linear-gradient(90deg,#f0f3f5,#fafbfc,#f0f3f5);background-size:200% 100%;animation:shimmer 1.4s infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
+@media (orientation:landscape) and (max-height:520px){.topbar{padding:12px 18px 14px}.hero{padding:8px 2px 0}.hero h2{font-size:19px;line-height:1.25;margin-bottom:4px}.hero p{display:none}.hero-bag{font-size:34px}.bottom-nav{padding:5px 10px calc(5px + env(safe-area-inset-bottom))}.nav-btn{font-size:9px;padding:4px 2px}.customer-location-map{height:170px}.app-shell{padding-bottom:80px}}
 @media(min-width:620px){.customer-location-map{height:250px}main{padding:20px 22px 0}.topbar{padding:22px 26px 28px}.hero h2{font-size:30px}.products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 17px}.product-card{padding:12px}.product-visual{height:auto;aspect-ratio:1/1}.product-name{font-size:13px}.panel{padding:20px}.app-shell{padding-bottom:95px}}
 @media(min-width:1000px){.products-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}}
 @media(max-width:390px){main{padding-left:10px;padding-right:10px}.panel{padding:14px}.hero h2{font-size:22px}.hero-bag{font-size:45px}.sort-select{width:100px}.products-grid{gap:14px 10px}.product-card{padding:8px}.product-name{font-size:11px}.add-btn{padding:8px 7px;font-size:10px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
