@@ -1,5 +1,5 @@
 /* سوقي — service worker */
-const CACHE = "souqi-v3";
+const CACHE = "souqi-v4";
 const SHELL = ["./icon-customer-192.png", "./icon-admin-192.png", "./icon-owner-192.png"];
 
 self.addEventListener("install", event => {
@@ -63,13 +63,16 @@ self.addEventListener("push", event => {
     data = {};
   }
   const title = data.title || "سوقي";
+  const target = data.url || "./index.html";
+  const icon = data.icon || (target.indexOf("admin") !== -1 ? "./icon-admin-192.png" : target.indexOf("owner") !== -1 ? "./icon-owner-192.png" : "./icon-192.png");
   const options = {
     body: data.body || "",
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: icon,
+    badge: icon,
     dir: "rtl",
     lang: "ar",
-    data: { url: data.url || "./index.html" }
+    tag: data.tag || undefined,
+    data: { url: target }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
