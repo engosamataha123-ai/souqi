@@ -690,7 +690,11 @@ html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.12)}
 <meta name="twitter:title" content="سوقي — إدارة المتاجر">
 <meta name="twitter:description" content="منتجاتك وطلباتك وتوصيلك في مكان واحد.">
 <meta name="twitter:image" content="https://engosamataha123-ai.github.io/souqi/cover-admin.png">
-</head>
+<style>
+.souqi-bell{position:relative;width:36px;height:36px;border-radius:12px;color:#e8f6f1;display:grid;place-items:center}
+.souqi-bell-badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;border-radius:10px;background:#e2493f;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.souqi-bell-badge[hidden]{display:none}
+</style><style>html,body{overflow-x:hidden}</style></head>
 
 <body>
 
@@ -3306,7 +3310,7 @@ $('orderStatusFilter')?.addEventListener('change',showOrders);
 $('deliverySearch').addEventListener('input',showDeliveryOrders);
 $('deliveryStatusFilter')?.addEventListener('change',showDeliveryOrders);
 
-updateFreeImageButton();
+if(typeof updateFreeImageButton==="function")updateFreeImageButton();
 await checkSession();
 
 /* ===== Souqi live order watcher ===== */
@@ -3427,6 +3431,47 @@ function souqiToast(message, type) {
 }
 function alert(message) { souqiToast(message); }
 
+
+/* ===== Souqi in-app notifications (admin) ===== */
+(function(){
+  const anchor=document.getElementById('themeToggle');
+  if(!anchor||!anchor.parentNode)return;
+  const bell=document.createElement('button');
+  bell.type='button';bell.className='theme-toggle souqi-bell';
+  bell.setAttribute('aria-label','الإشعارات');bell.title='الإشعارات';
+  bell.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="souqi-bell-badge" id="souqiBellBadge" hidden>0</span>';
+  anchor.parentNode.insertBefore(bell,anchor);
+  const badge=bell.querySelector('.souqi-bell-badge');
+  const SEEN='souqi_admin_seen_at',NOTIFIED='souqi_admin_notified';
+  let seen=localStorage.getItem(SEEN);
+  if(!seen){seen=new Date().toISOString();localStorage.setItem(SEEN,seen);}
+  let notified=localStorage.getItem(NOTIFIED)||'';
+  let lastCount=0;
+  function paint(n){lastCount=n;if(n>0){badge.hidden=false;badge.textContent=n>9?'9+':String(n);}else{badge.hidden=true;}}
+  async function tick(){
+    try{
+      let q=db.from('orders').select('id,created_at,status,customer_name').order('created_at',{ascending:false}).limit(20);
+      if(typeof isMasterAdmin!=='undefined'&&!isMasterAdmin&&typeof managerMarketId!=='undefined'&&managerMarketId){q=q.eq('supermarket_id',managerMarketId);}
+      const {data,error}=await q;
+      if(error||!data)return;
+      const fresh=data.filter(function(o){return o.created_at&&new Date(o.created_at).toISOString()>seen;});
+      paint(fresh.length);
+      if(fresh.length&&fresh[0].id!==notified){
+        notified=fresh[0].id;localStorage.setItem(NOTIFIED,notified);
+        if(window.Notification&&Notification.permission==='granted'&&document.hidden){
+          try{new Notification('طلب جديد في سوقي',{body:'وصل '+fresh.length+' طلب جديد',icon:'icon-admin-192.png'});}catch(e){}
+        }
+      }
+    }catch(e){}
+  }
+  bell.addEventListener('click',async function(){
+    if(window.Notification&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}
+    seen=new Date().toISOString();localStorage.setItem(SEEN,seen);paint(0);
+    const target=[].slice.call(document.querySelectorAll('nav button,button')).filter(function(b){return /الطلبات/.test(b.textContent||'');})[0];
+    if(target)target.click();
+  });
+  tick();setInterval(tick,60000);
+})();
 </script>
 
 
