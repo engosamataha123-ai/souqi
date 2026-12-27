@@ -632,6 +632,10 @@ nav button{transition:color .2s ease,background .2s ease}
 #souqiToastHost{position:fixed;z-index:9999;inset-inline:12px;bottom:18px;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:center}
 .souqi-toast{max-width:420px;width:100%;background:#12313f;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;box-shadow:0 14px 34px rgba(9,30,40,.28);opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease;pointer-events:auto;border-inline-start:4px solid #0b9a7b;text-align:start}
 .souqi-toast.error{border-inline-start-color:#d94a4a}
+.btn-wa{display:inline-flex;align-items:center;gap:6px;background:#e7f8ef;color:#128c5a;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;text-decoration:none;border:1px solid #cdeede}
+.btn-wa:hover{background:#d9f4e7}
+.stat-card.today .stat-value{color:#0b7a63}
+.stat-card.today-money .stat-value{color:#b8860b}
 .souqi-toast.show{opacity:1;transform:none}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -788,6 +792,24 @@ nav button{transition:color .2s ease,background .2s ease}
         </div>
         <div class="stat-value" id="statValue">0</div>
         <div class="stat-note">إجمالي قيمة الطلبات بالجنيه</div>
+      </div>
+
+      <div class="stat-card today">
+        <div class="stat-top">
+          <span class="stat-label">طلبات النهاردة</span>
+          <span class="stat-icon">📅</span>
+        </div>
+        <div class="stat-value" id="statTodayOrders">0</div>
+        <div class="stat-note">الطلبات اللي وصلت اليوم</div>
+      </div>
+
+      <div class="stat-card today-money">
+        <div class="stat-top">
+          <span class="stat-label">إيراد النهاردة</span>
+          <span class="stat-icon">📈</span>
+        </div>
+        <div class="stat-value" id="statTodayValue">0</div>
+        <div class="stat-note">قيمة طلبات اليوم بالجنيه</div>
       </div>
     </div>
 
@@ -1522,6 +1544,19 @@ function showDashboard(){
 
   const totalValue=allOrders.reduce((sum,o)=>sum+(Number(o.total)||0),0);
   $('statValue').textContent=totalValue.toLocaleString('ar-EG',{maximumFractionDigits:0});
+
+  const dayStart=new Date();
+  dayStart.setHours(0,0,0,0);
+  const todayOrders=allOrders.filter(order=>{
+    if(!order.created_at)return false;
+    const created=new Date(order.created_at);
+    return !isNaN(created)&&created>=dayStart;
+  });
+  const todayValue=todayOrders.reduce((sum,order)=>sum+(Number(order.total)||0),0);
+  const todayOrdersBox=$('statTodayOrders');
+  const todayValueBox=$('statTodayValue');
+  if(todayOrdersBox)todayOrdersBox.textContent=todayOrders.length.toLocaleString('ar-EG');
+  if(todayValueBox)todayValueBox.textContent=todayValue.toLocaleString('ar-EG',{maximumFractionDigits:0});
 
   showRecentOrders();
   showOrderStatusSummary();
@@ -2375,6 +2410,17 @@ function showOrders(){
 
     souqiOrderActions(actions,o);
 
+    const phoneIntl=souqiPhoneIntl(o.phone);
+    if(phoneIntl){
+      const wa=document.createElement('a');
+      wa.className='btn-wa';
+      wa.href='https://wa.me/'+phoneIntl+'?text='+encodeURIComponent(souqiOrderMessage(o));
+      wa.target='_blank';
+      wa.rel='noopener noreferrer';
+      wa.textContent='💬 واتساب العميل';
+      actions.appendChild(wa);
+    }
+
     row.appendChild(actions);
     list.appendChild(row);
   });
@@ -2388,6 +2434,23 @@ const SOUQI_STATUS_ACTIONS = {
   'تم التسليم':'تم التسليم',
   'ملغي':'إلغاء الطلب'
 };
+
+function souqiPhoneIntl(phone){
+  let digits=String(phone||'').replace(/[^0-9]/g,'');
+  if(!digits)return '';
+  if(digits.indexOf('00')===0)digits=digits.slice(2);
+  if(digits.charAt(0)==='0')digits='20'+digits.slice(1);
+  return digits;
+}
+
+function souqiOrderMessage(order){
+  return [
+    'مرحبًا '+(order.customer_name||'')+' 👋',
+    'بخصوص طلبك رقم '+order.id,
+    'الحالة: '+(order.status||'جديد'),
+    'الإجمالي: '+(Number(order.total)||0)+' جنيه'
+  ].join('\n');
+}
 
 function souqiOrderActions(actions,order){
   const raw=String(order.status||'').trim();
