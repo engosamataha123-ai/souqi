@@ -634,6 +634,10 @@ nav button{transition:color .2s ease,background .2s ease}
 .souqi-toast.error{border-inline-start-color:#d94a4a}
 .btn-wa{display:inline-flex;align-items:center;gap:6px;background:#e7f8ef;color:#128c5a;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;text-decoration:none;border:1px solid #cdeede}
 .btn-wa:hover{background:#d9f4e7}
+.pay-line{margin-top:8px;font-size:12px;color:#5d7078;background:#f4f8f9;border-radius:10px;padding:8px 10px;border:1px solid #e4edef}
+.pay-line.paid{background:#eef8f1;border-color:#cfe9d8;color:#1b6b45}
+.check-row{display:flex;align-items:center;gap:9px;font-weight:700;margin:10px 0}
+.check-row input{width:18px;height:18px;accent-color:#0b9a7b}
 .stat-card.today .stat-value{color:#0b7a63}
 .stat-card.today-money .stat-value{color:#b8860b}
 .souqi-toast.show{opacity:1;transform:none}
@@ -1097,6 +1101,18 @@ nav button{transition:color .2s ease,background .2s ease}
       <button class="primary full" id="saveStoreSettingsBtn">حفظ الرسوم الثابتة</button>
       <div id="storeSettingsMessage" class="section-caption"></div>
     </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>طرق الدفع</h3><p class="section-caption">اختار اللي تقبله من عملائك، وحط بيانات التحويل اللي هتظهر للعميل في الشيك أوت.</p></div><span class="section-icon">💳</span></div>
+      <label class="check-row"><input type="checkbox" id="payCash" checked> كاش عند الاستلام</label>
+      <label class="check-row"><input type="checkbox" id="payInstapay"> انستاباي</label>
+      <label>عنوان انستاباي<input id="payInstapayAddress" placeholder="مثال: souqi@instapay" dir="ltr"></label>
+      <label class="check-row"><input type="checkbox" id="payWallet"> محفظة إلكترونية (فودافون كاش)</label>
+      <label>رقم المحفظة<input id="payWalletNumber" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr"></label>
+      <label>الاسم على المحفظة<input id="payWalletName" placeholder="الاسم المسجل"></label>
+      <button class="primary full" id="savePaymentSettingsBtn">حفظ طرق الدفع</button>
+      <div id="paymentSettingsMessage" class="section-caption"></div>
+    </div>
   </section>
 
   <!-- الاشتراك -->
@@ -1518,7 +1534,7 @@ function openPage(page){
   if(page==='expenses')loadExpenses();
   if(page==='integrations')loadIntegrations();
   if(page==='offers')loadManagerOffers();
-  if(page==='storeSettings')loadStoreDeliverySettings();
+  if(page==='storeSettings'){loadStoreDeliverySettings();loadPaymentSettings();}
   if(page==='managerSubscription')refreshManagerSubscription();
 }
 
@@ -2404,6 +2420,7 @@ function showOrders(){
     row.className='item';
 
     addOrderInformation(row,o);
+    row.appendChild(souqiPaymentLine(o));
 
     const actions=document.createElement('div');
     actions.className='inline-actions';
@@ -2452,6 +2469,74 @@ function souqiOrderMessage(order){
   ].join('\n');
 }
 
+const SOUQI_PAY_LABELS = {'cash':'كاش عند الاستلام','instapay':'انستاباي','wallet':'محفظة إلكترونية'};
+const SOUQI_PAY_STATUS = {'paid':'تم الدفع','pending':'بانتظار التحويل','cash_on_delivery':'يُحصّل عند التسليم','refunded':'تم الاسترجاع'};
+
+function souqiPaymentLine(order){
+  const el=document.createElement('div');
+  el.className='pay-line';
+  const method=SOUQI_PAY_LABELS[order.payment_method];
+  if(!method){el.textContent='💳 الدفع: غير محدد';return el;}
+  const status=SOUQI_PAY_STATUS[order.payment_status]||order.payment_status||'';
+  let text='💳 الدفع: '+method+(status?' • '+status:'');
+  if(order.payment_reference)text+=' • رقم العملية: '+order.payment_reference;
+  el.textContent=text;
+  if(order.payment_status==='paid')el.classList.add('paid');
+  return el;
+}
+
+async function setPaymentPaid(id){
+  if(!confirm('تأكيد استلام المبلغ للطلب رقم '+id+'؟'))return;
+  const {data,error}=await db.rpc('admin_set_payment_status',{p_order_id:id,p_status:'paid'});
+  if(error)return alert('تعذر تحديث حالة الدفع: '+error.message);
+  alert(data||'تم تحديث حالة الدفع');
+  await refreshOrders();
+}
+
+async function loadPaymentSettings(){
+  const marketId=isMasterAdmin?null:managerMarketId;
+  if(!marketId)return;
+  const {data,error}=await db.from('souqi_store_payment_settings').select('*').eq('supermarket_id',marketId).maybeSingle();
+  if(error){managerPageMessage('paymentSettingsMessage','تعذر تحميل طرق الدفع: '+error.message,true);return;}
+  $('payCash').checked=data?data.accepts_cash!==false:true;
+  $('payInstapay').checked=Boolean(data&&data.accepts_instapay);
+  $('payInstapayAddress').value=(data&&data.instapay_address)||'';
+  $('payWallet').checked=Boolean(data&&data.accepts_wallet);
+  $('payWalletNumber').value=(data&&data.wallet_number)||'';
+  $('payWalletName').value=(data&&data.wallet_name)||'';
+  managerPageMessage('paymentSettingsMessage',data?'طرق الدفع محفوظة.':'لسه ما حددتش طرق الدفع.');
+}
+
+async function savePaymentSettings(){
+  const marketId=isMasterAdmin?null:managerMarketId;
+  if(!marketId)return;
+  const payload={
+    supermarket_id:marketId,
+    accepts_cash:$('payCash').checked,
+    accepts_instapay:$('payInstapay').checked,
+    accepts_wallet:$('payWallet').checked,
+    instapay_address:$('payInstapayAddress').value.trim()||null,
+    wallet_number:$('payWalletNumber').value.trim()||null,
+    wallet_name:$('payWalletName').value.trim()||null,
+    updated_at:new Date().toISOString()
+  };
+  if(!payload.accepts_cash&&!payload.accepts_instapay&&!payload.accepts_wallet){
+    managerPageMessage('paymentSettingsMessage','لازم تقبل طريقة دفع واحدة على الأقل.',true);
+    return;
+  }
+  if(payload.accepts_instapay&&!payload.instapay_address){
+    managerPageMessage('paymentSettingsMessage','اكتب عنوان انستاباي عشان العميل يحوّل عليه.',true);
+    return;
+  }
+  if(payload.accepts_wallet&&!payload.wallet_number){
+    managerPageMessage('paymentSettingsMessage','اكتب رقم المحفظة عشان العميل يحوّل عليه.',true);
+    return;
+  }
+  const {error}=await db.from('souqi_store_payment_settings').upsert(payload,{onConflict:'supermarket_id'});
+  if(error){managerPageMessage('paymentSettingsMessage','تعذر الحفظ: '+error.message,true);return;}
+  managerPageMessage('paymentSettingsMessage','تم حفظ طرق الدفع.');
+}
+
 function souqiOrderActions(actions,order){
   const raw=String(order.status||'').trim();
   const key=raw.toLowerCase();
@@ -2474,6 +2559,9 @@ function souqiOrderActions(actions,order){
   }
   if(raw==='في الطريق'){
     button(actions,'تم التسليم','accept',()=>updateOrder(order.id,'تم التسليم'));
+  }
+  if(order.payment_method&&order.payment_method!=='cash'&&order.payment_status!=='paid'){
+    button(actions,'✅ تم استلام المبلغ','accept',()=>setPaymentPaid(order.id));
   }
 }
 
@@ -3194,6 +3282,9 @@ document.addEventListener("visibilitychange", () => {
     souqiBadge(0);
   }
 });
+
+const paymentSaveBtn=document.getElementById('savePaymentSettingsBtn');
+if(paymentSaveBtn)paymentSaveBtn.addEventListener('click',savePaymentSettings);
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
