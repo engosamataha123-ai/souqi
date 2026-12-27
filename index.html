@@ -312,9 +312,42 @@ html[data-theme="dark"] .tl-dot{background:#16242b;border-color:#3d565f}
 html[data-theme="dark"] .tl-label{color:#8fa3ab}
 html[data-theme="dark"] .tl-step.done .tl-label,html[data-theme="dark"] .tl-step.current .tl-label{color:#dff1ec}
 html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
+
+/* ===== Responsive ===== */
+@media (min-width:720px){
+  .app-shell{max-width:980px}
+  main{padding:20px 22px 0}
+  .topbar{padding:24px 26px 32px}
+  .hero h2{font-size:30px}
+  .products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px}
+  .account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bottom-nav-inner{max-width:620px}
+}
+@media (min-width:1040px){
+  .app-shell{max-width:1120px}
+  .products-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .account-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:380px){
+  .products-grid{gap:12px 9px}
+  .product-name{font-size:11px}
+  .brand h1{font-size:20px}
+  .hero h2{font-size:21px}
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="سوقي">
+<meta property="og:title" content="سوقي — تسوّق أذكى">
+<meta property="og:description" content="اطلب من سوبر ماركتك المفضل، وتابع طلبك لحظة بلحظة.">
+<meta property="og:image" content="https://engosamataha123-ai.github.io/souqi/cover-index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سوقي — تسوّق أذكى">
+<meta name="twitter:description" content="اطلب من سوبر ماركتك المفضل، وتابع طلبك لحظة بلحظة.">
+<meta name="twitter:image" content="https://engosamataha123-ai.github.io/souqi/cover-index.png">
 </head>
 <body>
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" id="themeToggleIcon" aria-hidden="true">☀️</span></button>
