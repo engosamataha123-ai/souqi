@@ -134,6 +134,8 @@ main{padding:16px 14px 0}
 .reject{background:#ffeded;color:#b83e3e}
 .timeline-note{padding:10px;border-radius:11px;background:#edf7f3;color:#347363;font-size:11px;line-height:1.7;margin-top:10px}
 .footer-note{text-align:center;color:#93a0a7;font-size:10px;padding:8px 0 25px}
+.guest-bar{display:none;align-items:center;gap:10px;justify-content:space-between;background:#fff7e6;border:1px solid #f4dfae;color:#8a5a00;border-radius:14px;padding:10px 13px;margin:0 0 12px;font-size:12.5px;font-weight:bold;line-height:1.5}
+.guest-bar button{border:0;background:var(--navy);color:#fff;border-radius:11px;padding:10px 16px;font-weight:900;font-size:12px;flex:none}
 .bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid #e5ecef;display:flex;justify-content:center}
 .bottom-nav-inner{width:100%;max-width:650px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .nav-btn{border:0;background:transparent;color:#87949b;border-radius:12px;padding:7px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:bold}
@@ -381,6 +383,11 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
     <div class="status-line" role="status" aria-live="polite">
       <span class="status-dot" id="statusDot"></span>
       <span id="status">جاري الاتصال بقاعدة البيانات...</span>
+    </div>
+
+    <div class="guest-bar" id="guestBar">
+      <span>بتتسوق كضيف. سجّل دخولك عشان تتابع طلبك وتحفظ بياناتك.</span>
+      <button type="button" onclick="openAuthFromGuest()">دخول</button>
     </div>
 
     <section class="storefront-banner" id="storefrontBanner">
@@ -722,8 +729,7 @@ async function saveNewCustomerProfile(){
   if(!customerUser||!pendingCustomerProfile)throw new Error("تعذر ربط بيانات الحساب. سجّل الدخول مرة أخرى.");
   const liveUser=await requireLiveCustomer();
   const row={user_id:liveUser.id,full_name:pendingCustomerProfile.full_name,phone:pendingCustomerProfile.phone,whatsapp:pendingCustomerProfile.whatsapp,address:pendingCustomerProfile.address,updated_at:new Date().toISOString()};
-  const {error}=await supabase.from("souqi_customer_profiles").upsert(row,{onConflict:"user_id"});
-  if(error)throw error;
+  await saveCustomerProfileRow(liveUser.id,row);
   customerProfile=row;pendingCustomerProfile=null;
   await finishCustomerLogin();
 }
@@ -736,12 +742,20 @@ async function finishCustomerLogin(){
   fillCheckoutFromProfile();
   showToast("تم تسجيل الدخول بنجاح");
 }
+function updateGuestBar(){
+  const bar=$("guestBar");if(!bar)return;
+  const signedIn=Boolean(customerUser);
+  bar.style.display=signedIn?"none":"flex";
+  const name=$("guestBarName");
+  if(name)name.textContent=customerProfile?.full_name?customerProfile.full_name.split(" ")[0]:"";
+}
+function openAuthFromGuest(){showAuthOverlay(true);showAuthMode("login");}
 async function initCustomerAuth(){
   try{
     const {data,error}=await supabase.auth.getSession();if(error)throw error;
     setCustomerAuthState(data.session);
-    if(customerSession){await finishCustomerLogin();}else showAuthOverlay(true);
-    supabase.auth.onAuthStateChange((_event,session)=>{setCustomerAuthState(session);if(!session){customerProfile=null;showAuthOverlay(true);} });
+    if(customerSession){await finishCustomerLogin();}else{showAuthOverlay(false);updateGuestBar();}
+    supabase.auth.onAuthStateChange((_event,session)=>{setCustomerAuthState(session);if(!session){customerProfile=null;updateGuestBar();} });
   }catch(error){showAuthOverlay(true);setAuthMessage("تعذر التحقق من جلسة الدخول: "+error.message);}
 }
 async function customerLogin(){
@@ -787,6 +801,19 @@ async function loadCustomerProfile(){
   if(customerProfile){$("profileFullName").value=customerProfile.full_name||"";$("profilePhone").value=customerProfile.phone||"";$("profileWhatsapp").value=customerProfile.whatsapp||"";$("profileAddress").value=customerProfile.address||"";fillCheckoutFromProfile();}
 }
 function fillCheckoutFromProfile(){if(!customerProfile)return;$("customerName").value=customerProfile.full_name||"";$("phone").value=customerProfile.phone||"";$("address").value=customerProfile.address||"";}
+function describeDbError(error){
+  if(!error)return "خطأ غير معروف";
+  const parts=[error.message,error.details,error.hint,error.code?("code "+error.code):""].filter(Boolean);
+  return parts.join(" · ");
+}
+async function saveCustomerProfileRow(userId,row){
+  const existing=await supabase.from("souqi_customer_profiles").select("user_id").eq("user_id",userId).maybeSingle();
+  if(existing.error)throw existing.error;
+  const saved=existing.data
+    ? await supabase.from("souqi_customer_profiles").update(row).eq("user_id",userId)
+    : await supabase.from("souqi_customer_profiles").insert(row);
+  if(saved.error)throw saved.error;
+}
 async function requireLiveCustomer(){
   const {data,error}=await supabase.auth.getUser();
   if(error||!data?.user){
@@ -804,8 +831,10 @@ async function saveCustomerProfile(){
   if(!validEgyptPhone(phone)||!validEgyptPhone(whatsapp)||!address)return setAccountMessage("راجع رقم الهاتف وواتساب والعنوان.");
   try{
     const liveUser=await requireLiveCustomer();
-    const row={user_id:liveUser.id,full_name:fullName,phone,whatsapp,address,updated_at:new Date().toISOString()};const {error}=await supabase.from("souqi_customer_profiles").upsert(row,{onConflict:"user_id"});if(error)throw error;customerProfile=row;fillCheckoutFromProfile();setAccountMessage("تم حفظ بيانات الحساب.",true);
-  }catch(error){setAccountMessage("تعذر حفظ البيانات: "+error.message);}
+    const row={user_id:liveUser.id,full_name:fullName,phone,whatsapp,address,updated_at:new Date().toISOString()};
+    await saveCustomerProfileRow(liveUser.id,row);
+    customerProfile=row;fillCheckoutFromProfile();setAccountMessage("تم حفظ بيانات الحساب.",true);
+  }catch(error){setAccountMessage("تعذر حفظ البيانات: "+describeDbError(error));}
 }
 async function changeCustomerPassword(){const password=$("profileNewPassword").value;if(password.length<8)return setAccountMessage("اكتب كلمة مرور جديدة من 8 أحرف على الأقل.");const {error}=await supabase.auth.updateUser({password});if(error)return setAccountMessage("تعذر تغيير كلمة المرور: "+error.message);$("profileNewPassword").value="";setAccountMessage("تم تغيير كلمة المرور بنجاح.",true);}
 async function logoutCustomer(){await supabase.auth.signOut();setCustomerAuthState(null);customerProfile=null;showAuthOverlay(true);showAuthMode("login");setAuthMessage("تم تسجيل الخروج.",true);}
@@ -1584,6 +1613,7 @@ const SCREEN_MAP = {
 const ALL_SCREENS = ["storefrontBanner","storeSection","categoriesSection","offersSection","productsSection","cartSection","checkoutSection","trackingSection","customerAccountSection","customerLocationSection"];
 let activeScreen = "homeSection";
 function showScreen(tab){
+  if(tab === "customerAccountSection" && !customerUser) openAuthFromGuest();
   const ids = SCREEN_MAP[tab] || [];
   activeScreen = tab;
   ALL_SCREENS.forEach(id => { const el = $(id); if (el) el.style.display = ids.indexOf(id) > -1 ? "" : "none"; });
