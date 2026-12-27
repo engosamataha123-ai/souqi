@@ -259,6 +259,7 @@ html[data-theme="dark"] .storefront-banner{background:linear-gradient(135deg,#10
 
 /* ===== Souqi polish v2 (design pass) ===== */
 #deliveryFeePreview{background:#eef8f4;border-color:#cfe9df;color:#1c6b56;font-weight:600}
+.reorder-btn,.share-btn{margin-top:10px;width:100%}
 :root{
   --font-ui:"Tajawal","Segoe UI",Arial,sans-serif;
   --shadow-lg:0 18px 44px rgba(16,47,69,.12);
@@ -748,7 +749,7 @@ async function syncCustomerFavorites(){
 }
 async function persistCustomerFavorite(id,isFavorite){if(!customerUser)return;if(isFavorite){const {error}=await supabase.from("souqi_customer_favorites").upsert({user_id:customerUser.id,product_id:String(id)},{onConflict:"user_id,product_id"});if(error)console.error(error);}else{const {error}=await supabase.from("souqi_customer_favorites").delete().eq("user_id",customerUser.id).eq("product_id",String(id));if(error)console.error(error);}}
 function renderCustomerFavorites(){const box=$("customerFavoriteList");if(!box)return;box.replaceChildren();const list=products.filter(p=>favorites.has(String(p.id)));if(!list.length){box.textContent="لا توجد منتجات مضافة للمفضلة حتى الآن.";return;}list.forEach(p=>{const item=document.createElement("div");item.className="account-favorite-item";const title=document.createElement("strong");title.textContent=p.name||"منتج";const price=document.createElement("p");price.textContent=Number(p.price||0).toLocaleString("ar-EG")+" جنيه";const remove=document.createElement("button");remove.className="btn btn-light";remove.type="button";remove.textContent="إزالة من المفضلة";remove.addEventListener("click",()=>toggleFavorite(p.id));item.append(title,price,remove);box.appendChild(item);});}
-async function loadCustomerPurchaseHistory(){const box=$("customerPurchaseHistory");if(!box||!customerUser)return;box.textContent="جاري تحميل المشتريات...";try{const {data:orders,error}=await supabase.from("orders").select("id,created_at,total,status,tracking_code,supermarket_id").eq("customer_user_id",customerUser.id).order("created_at",{ascending:false}).limit(50);if(error)throw error;box.replaceChildren();if(!orders?.length){box.textContent="لا توجد مشتريات سابقة حتى الآن.";return;}const ids=orders.map(o=>o.id);const {data:items,error:itemError}=await supabase.from("order_items").select("order_id,product_name,quantity,price").in("order_id",ids);if(itemError)throw itemError;orders.forEach(o=>{const card=document.createElement("div");card.className="account-history-item";const title=document.createElement("strong");title.textContent="طلب رقم "+o.id;const date=document.createElement("p");date.textContent=o.created_at?new Date(o.created_at).toLocaleString("ar-EG"):"";const status=document.createElement("p");status.textContent="الحالة: "+(o.status||"قيد المراجعة")+" • الإجمالي: "+Number(o.total||0).toLocaleString("ar-EG")+" جنيه";card.append(title,date,status);(items||[]).filter(i=>String(i.order_id)===String(o.id)).forEach(i=>{const line=document.createElement("p");line.textContent="• "+(i.product_name||"منتج")+" × "+i.quantity;card.appendChild(line);});box.appendChild(card);});}catch(error){box.textContent="تعذر تحميل المشتريات: "+error.message;}}
+async function loadCustomerPurchaseHistory(){const box=$("customerPurchaseHistory");if(!box||!customerUser)return;box.textContent="جاري تحميل المشتريات...";try{const {data:orders,error}=await supabase.from("orders").select("id,created_at,total,status,tracking_code,supermarket_id").eq("customer_user_id",customerUser.id).order("created_at",{ascending:false}).limit(50);if(error)throw error;box.replaceChildren();if(!orders?.length){box.textContent="لا توجد مشتريات سابقة حتى الآن.";return;}const ids=orders.map(o=>o.id);const {data:items,error:itemError}=await supabase.from("order_items").select("order_id,product_name,quantity,price").in("order_id",ids);if(itemError)throw itemError;orders.forEach(o=>{const card=document.createElement("div");card.className="account-history-item";const title=document.createElement("strong");title.textContent="طلب رقم "+o.id;const date=document.createElement("p");date.textContent=o.created_at?new Date(o.created_at).toLocaleString("ar-EG"):"";const status=document.createElement("p");status.textContent="الحالة: "+(o.status||"قيد المراجعة")+" • الإجمالي: "+Number(o.total||0).toLocaleString("ar-EG")+" جنيه";card.append(title,date,status);const orderLines=(items||[]).filter(i=>String(i.order_id)===String(o.id));orderLines.forEach(i=>{const line=document.createElement("p");line.textContent="• "+(i.product_name||"منتج")+" × "+i.quantity;card.appendChild(line);});const again=document.createElement("button");again.type="button";again.className="btn btn-light reorder-btn";again.textContent="🔁 اطلب تاني";again.addEventListener("click",()=>souqiReorder(orderLines));card.appendChild(again);box.appendChild(card);});}catch(error){box.textContent="تعذر تحميل المشتريات: "+error.message;}}
 
 function getRequestedStoreSlug(){
   try{
@@ -1383,6 +1384,20 @@ async function trackOrder(silent = false) {
     addResultLine(box, "حالة الطلب", String(order.order_status || "جديد"));
     renderOrderTimeline(box, order.order_status);
 
+    const shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "btn btn-light share-btn";
+    shareBtn.textContent = "📤 مشاركة رقم المتابعة";
+    shareBtn.addEventListener("click", () => {
+      const shareText = "تابع طلبك من سوقي — رقم المتابعة: " + code;
+      if (navigator.share) {
+        navigator.share({ text: shareText }).catch(() => {});
+      } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank");
+      }
+    });
+    box.appendChild(shareBtn);
+
     if (order.delivery_requested) {
       addResultLine(box, "حالة التوصيل", String(order.delivery_status || "قيد الانتظار"));
 
@@ -1537,6 +1552,39 @@ document.querySelectorAll("[data-toggle-password]").forEach(button=>button.addEv
   applyTheme(saved==="dark"?"dark":"light");
   button.addEventListener("click",()=>applyTheme(root.getAttribute("data-theme")==="dark"?"light":"dark"));
 })();
+/* ===== Souqi reorder ===== */
+function souqiReorder(orderLines) {
+  const byId = new Map((products || []).map(product => [String(product.id), product]));
+  const marketId = Array.isArray(cart) && cart.length ? String(cart[0].supermarket_id) : "";
+  let added = 0;
+  let skipped = 0;
+  let otherStore = false;
+
+  (orderLines || []).forEach(line => {
+    const product = byId.get(String(line.product_id));
+    if (!product) { skipped++; return; }
+    if (marketId && String(product.supermarket_id) !== marketId) { otherStore = true; return; }
+    const existing = cart.find(item => String(item.id) === String(product.id));
+    const qty = Number(line.quantity) || 1;
+    if (existing) existing.quantity += qty;
+    else cart.push({ id: product.id, name: product.name, price: Number(product.price), quantity: qty, supermarket_id: product.supermarket_id, image_url: product.image_url });
+    added++;
+  });
+
+  if (otherStore && !added) {
+    showToast("السلة فيها منتجات من متجر تاني. فرّغها الأول لو عايز تطلب من المتجر ده.");
+    return;
+  }
+  if (!added) {
+    showToast("المنتجات دي مش متاحة حاليًا في المتجر.");
+    return;
+  }
+  saveCart();
+  showCart();
+  showToast("تمت إضافة " + added + " منتج للسلة" + (skipped ? " · " + skipped + " غير متاح" : ""));
+  scrollToSection("cartSection");
+}
+
 /* ===== Souqi delivery fee preview ===== */
 let souqiFeeCache = {};
 
