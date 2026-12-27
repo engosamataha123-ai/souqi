@@ -829,7 +829,14 @@ async function loadCustomerProfile(){
 function fillCheckoutFromProfile(){if(!customerProfile)return;$("customerName").value=customerProfile.full_name||"";$("phone").value=customerProfile.phone||"";$("address").value=customerProfile.address||"";}
 function describeDbError(error){
   if(!error)return "خطأ غير معروف";
-  const parts=[error.message,error.details,error.hint,error.code?("code "+error.code):""].filter(Boolean);
+  const code=String(error.code||"");
+  const msg=String(error.message||"");
+  if(code==="23505"||/duplicate key/i.test(msg)){
+    if(/phone/i.test(msg))return "رقم الموبايل ده مستخدم في حساب تاني. جرّب رقم مختلف أو سجّل دخول بالحساب القديم.";
+    return "البيانات دي مسجلة قبل كده في حساب تاني.";
+  }
+  if(code==="42501"||/row-level security/i.test(msg))return "مش مسموح بالحفظ. سجّل خروج وادخل تاني وجرّب.";
+  const parts=[msg,error.details,error.hint,code?("code "+code):""].filter(Boolean);
   return parts.join(" · ");
 }
 async function saveCustomerProfileRow(userId,row){
