@@ -1521,6 +1521,19 @@ function addResultLine(box, label, value, emphasize = false) {
   box.appendChild(row);
 }
 
+async function autoTrackMyOrder(){
+  if(!customerUser)return;
+  const input=$("trackingInput");
+  if(!input||input.value.trim())return;
+  try{
+    const {data,error}=await supabase.from("orders").select("tracking_code,created_at").eq("customer_user_id",customerUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    if(error||!data?.tracking_code)return;
+    input.value=data.tracking_code;
+    await trackOrder(true);
+    const status=$("enablePushStatus");
+    if(status&&!status.textContent)status.textContent="بنعرض لك آخر طلب ليك تلقائيًا.";
+  }catch(error){}
+}
 async function trackOrder(silent = false) {
   const code = $("trackingInput").value.trim();
   const box = $("trackingResult");
@@ -1640,6 +1653,7 @@ const ALL_SCREENS = ["storefrontBanner","storeSection","categoriesSection","offe
 let activeScreen = "homeSection";
 function showScreen(tab){
   if(tab === "customerAccountSection" && !customerUser) openAuthFromGuest();
+  if(tab === "trackingSection") autoTrackMyOrder();
   const ids = SCREEN_MAP[tab] || [];
   activeScreen = tab;
   ALL_SCREENS.forEach(id => { const el = $(id); if (el) el.style.display = ids.indexOf(id) > -1 ? "" : "none"; });
