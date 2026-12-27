@@ -260,6 +260,11 @@ html[data-theme="dark"] .storefront-banner{background:linear-gradient(135deg,#10
 /* ===== Souqi polish v2 (design pass) ===== */
 #deliveryFeePreview{background:#eef8f4;border-color:#cfe9df;color:#1c6b56;font-weight:600}
 .reorder-btn,.share-btn{margin-top:10px;width:100%}
+.payment-box{margin-top:14px}
+.pay-options{display:flex;flex-wrap:wrap;gap:8px}
+.pay-option{display:flex;align-items:center;gap:8px;border:1px solid #e3eaed;background:#fff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.pay-option.active{border-color:#0b9a7b;background:#f0faf6;color:#0b7a63}
+.pay-option input{accent-color:#0b9a7b;margin:0}
 :root{
   --font-ui:"Tajawal","Segoe UI",Arial,sans-serif;
   --shadow-lg:0 18px 44px rgba(16,47,69,.12);
@@ -440,6 +445,12 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
       </div>
       <div class="notice" id="deliveryFeePreview" hidden></div>
       <div class="notice">راجع المنتجات وبياناتك قبل الإرسال. لا يتم إضافة رسوم توصيل إلى الإجمالي إلا بعد تحديدها وعرضها عليك.</div>
+      <div class="payment-box">
+        <div class="field-label">طريقة الدفع</div>
+        <div id="paymentOptions" class="pay-options"></div>
+        <div id="paymentTransferInfo" class="notice" hidden></div>
+        <input class="field" id="paymentReference" placeholder="رقم عملية التحويل (لو عندك)" autocomplete="off" hidden>
+      </div>
       <button class="btn btn-primary" id="sendOrderBtn" type="button">تأكيد وإرسال الطلب <span aria-hidden="true">←</span></button>
     </section>
 
@@ -1099,6 +1110,7 @@ function showCart() {
   $("total").textContent = money(total);
   updateCartBadge();
   refreshDeliveryFeePreview();
+  loadPaymentOptions();
 }
 
 function changeQuantity(index, amount) {
@@ -1320,6 +1332,15 @@ async function sendOrder() {
     const attachResult = await supabase.rpc("souqi_attach_customer_order", {p_order_id:String(orderId)});
     if (attachResult.error) console.error("تعذر ربط الطلب بحساب العميل:",attachResult.error);
     localStorage.setItem(STORAGE_KEYS.tracking, trackingCode);
+
+    try {
+      const referenceField = $("paymentReference");
+      await supabase.rpc("souqi_set_order_payment", {
+        p_tracking_code: trackingCode,
+        p_method: souqiPayMethod,
+        p_reference: referenceField && referenceField.value.trim() ? referenceField.value.trim() : null
+      });
+    } catch (paymentError) {}
 
     cart = [];
     saveCart();
@@ -1552,6 +1573,79 @@ document.querySelectorAll("[data-toggle-password]").forEach(button=>button.addEv
   applyTheme(saved==="dark"?"dark":"light");
   button.addEventListener("click",()=>applyTheme(root.getAttribute("data-theme")==="dark"?"light":"dark"));
 })();
+/* ===== Souqi payment methods ===== */
+let souqiPayOptionsCache = {};
+let souqiPayMethod = "cash";
+
+function souqiUpdatePaymentInfo(options) {
+  const info = $("paymentTransferInfo");
+  const ref = $("paymentReference");
+  if (!info || !ref) return;
+  if (souqiPayMethod === "instapay" && options && options.instapay_address) {
+    info.hidden = false;
+    ref.hidden = false;
+    info.textContent = "حوّل على انستاباي: " + options.instapay_address + " — وبعد التحويل اكتب رقم العملية تحت، والمتجر يأكد الاستلام.";
+  } else if (souqiPayMethod === "wallet" && options && options.wallet_number) {
+    info.hidden = false;
+    ref.hidden = false;
+    info.textContent = "حوّل على المحفظة: " + options.wallet_number + (options.wallet_name ? " (" + options.wallet_name + ")" : "") + " — وبعد التحويل اكتب رقم العملية تحت.";
+  } else {
+    info.hidden = true;
+    ref.hidden = true;
+    ref.value = "";
+  }
+}
+
+function souqiRenderPaymentOptions(options) {
+  const box = $("paymentOptions");
+  if (!box) return;
+  box.replaceChildren();
+
+  const list = [];
+  if (!options || options.accepts_cash !== false) list.push({ key: "cash", label: "💵 كاش عند الاستلام" });
+  if (options && options.accepts_instapay) list.push({ key: "instapay", label: "🏦 انستاباي" });
+  if (options && options.accepts_wallet) list.push({ key: "wallet", label: "📱 محفظة إلكترونية" });
+  if (!list.some(option => option.key === souqiPayMethod)) souqiPayMethod = "cash";
+
+  list.forEach(option => {
+    const label = document.createElement("label");
+    label.className = "pay-option" + (souqiPayMethod === option.key ? " active" : "");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "souqiPay";
+    radio.value = option.key;
+    radio.checked = souqiPayMethod === option.key;
+    radio.addEventListener("change", () => {
+      souqiPayMethod = option.key;
+      box.querySelectorAll(".pay-option").forEach(el => el.classList.remove("active"));
+      label.classList.add("active");
+      souqiUpdatePaymentInfo(options);
+    });
+    const text = document.createElement("span");
+    text.textContent = option.label;
+    label.append(radio, text);
+    box.appendChild(label);
+  });
+
+  souqiUpdatePaymentInfo(options);
+}
+
+async function loadPaymentOptions() {
+  const marketId = souqiCartMarketId();
+  if (!marketId) return null;
+  if (souqiPayOptionsCache[marketId] === undefined) {
+    try {
+      const result = await supabase.rpc("souqi_store_payment_options", { p_supermarket_id: Number(marketId) });
+      souqiPayOptionsCache[marketId] = result.error ? null : result.data;
+    } catch (error) {
+      souqiPayOptionsCache[marketId] = null;
+    }
+  }
+  const options = souqiPayOptionsCache[marketId];
+  souqiRenderPaymentOptions(options);
+  return options;
+}
+
 /* ===== Souqi reorder ===== */
 function souqiReorder(orderLines) {
   const byId = new Map((products || []).map(product => [String(product.id), product]));
