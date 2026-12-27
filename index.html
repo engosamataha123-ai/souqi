@@ -465,6 +465,7 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
         <button id="trackBtn" type="button">متابعة الطلب</button>
       </div>
       <div id="trackingResult" class="result" aria-live="polite"></div>
+      <button class="btn btn-light" id="enablePushBtn" type="button" style="margin-top:10px;width:100%">🔔 فعّل إشعارات الطلب على الموبايل</button>
       <div class="souqi-live" id="trackingLive" hidden><span class="dot"></span><span id="trackingLiveText">يتحدّث تلقائيًا كل 20 ثانية</span></div>
     </section>
 
@@ -1573,6 +1574,95 @@ document.querySelectorAll("[data-toggle-password]").forEach(button=>button.addEv
   applyTheme(saved==="dark"?"dark":"light");
   button.addEventListener("click",()=>applyTheme(root.getAttribute("data-theme")==="dark"?"light":"dark"));
 })();
+/* ===== Souqi web push ===== */
+const SOUQI_VAPID_PUBLIC = "BEJFHenxp3U5oA_xe2y88H37sItjBek2q1QGBsD3VeZ6IqI8ygU7RqaHWHrgHIN8C1OpZGoKU7XYwrY5cwpE-L8";
+
+function souqiUrlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+  return output;
+}
+
+function souqiPushButton(state) {
+  const button = $("enablePushBtn");
+  if (!button) return;
+  if (state === "on") {
+    button.textContent = "✅ الإشعارات مفعّلة على الجهاز ده";
+    button.disabled = true;
+  } else {
+    button.disabled = false;
+    button.textContent = "🔔 فعّل إشعارات الطلب على الموبايل";
+  }
+}
+
+async function souqiCheckPushState() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      const button = $("enablePushBtn");
+      if (button) button.hidden = true;
+      return;
+    }
+    const registration = await navigator.serviceWorker.ready;
+    const existing = await registration.pushManager.getSubscription();
+    souqiPushButton(existing ? "on" : "off");
+  } catch (error) {}
+}
+
+async function enablePushNotifications() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      showToast("المتصفح ده مش بيدعم الإشعارات. جرّب تفتح التطبيق من كروم.");
+      return;
+    }
+    if (!customerUser) {
+      showToast("سجّل الدخول الأول عشان نربط الإشعارات بحسابك.");
+      showAuthOverlay(true);
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      showToast("الإشعارات مرفوضة. تقدر تسمح بها من إعدادات المتصفح.");
+      return;
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: souqiUrlBase64ToUint8Array(SOUQI_VAPID_PUBLIC)
+      });
+    }
+
+    const payload = subscription.toJSON();
+    const { error } = await supabase.from("souqi_push_subscriptions").upsert({
+      user_id: customerUser.id,
+      phone: customerProfile ? customerProfile.phone : null,
+      endpoint: payload.endpoint,
+      p256dh: payload.keys.p256dh,
+      auth: payload.keys.auth
+    }, { onConflict: "endpoint" });
+
+    if (error) {
+      showToast("تعذر تفعيل الإشعارات: " + error.message);
+      return;
+    }
+    souqiPushButton("on");
+    showToast("تم تفعيل الإشعارات ✅ هنبلغك أول ما حالة طلبك تتغير.");
+  } catch (error) {
+    showToast("تعذر تفعيل الإشعارات على الجهاز ده.");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const button = $("enablePushBtn");
+  if (button) button.addEventListener("click", enablePushNotifications);
+  souqiCheckPushState();
+});
+
 /* ===== Souqi payment methods ===== */
 let souqiPayOptionsCache = {};
 let souqiPayMethod = "cash";
