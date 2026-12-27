@@ -627,6 +627,12 @@ nav button{transition:color .2s ease,background .2s ease}
 .souqi-live-bar .dot{width:7px;height:7px;border-radius:50%;background:#13a47e;animation:souqiPulse 2s infinite}
 @keyframes souqiPulse{0%{box-shadow:0 0 0 0 rgba(19,164,126,.45)}70%{box-shadow:0 0 0 7px rgba(19,164,126,0)}100%{box-shadow:0 0 0 0 rgba(19,164,126,0)}}
 @media (prefers-reduced-motion: reduce){.souqi-badge,.souqi-live-bar .dot{animation:none}}
+
+/* ===== Souqi toasts ===== */
+#souqiToastHost{position:fixed;z-index:9999;inset-inline:12px;bottom:18px;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:center}
+.souqi-toast{max-width:420px;width:100%;background:#12313f;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;box-shadow:0 14px 34px rgba(9,30,40,.28);opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease;pointer-events:auto;border-inline-start:4px solid #0b9a7b;text-align:start}
+.souqi-toast.error{border-inline-start-color:#d94a4a}
+.souqi-toast.show{opacity:1;transform:none}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -3098,6 +3104,30 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+
+/* ===== Souqi toast (replaces blocking alerts) ===== */
+function souqiToast(message, type) {
+  const text = String(message == null ? "" : message).trim();
+  if (!text) return;
+  const isError = type === "error" || /تعذر|خطأ|خطا|لم يتم|غير متاح|فشل|مرفوض|invalid|error|failed/i.test(text);
+  let host = document.getElementById("souqiToastHost");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "souqiToastHost";
+    document.body.appendChild(host);
+  }
+  const item = document.createElement("div");
+  item.className = "souqi-toast" + (isError ? " error" : "");
+  item.textContent = text;
+  host.appendChild(item);
+  requestAnimationFrame(() => item.classList.add("show"));
+  setTimeout(() => {
+    item.classList.remove("show");
+    setTimeout(() => item.remove(), 300);
+  }, isError ? 5200 : 3600);
+}
+function alert(message) { souqiToast(message); }
 
 </script>
 
