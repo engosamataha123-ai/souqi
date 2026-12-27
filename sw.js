@@ -1,5 +1,5 @@
 /* سوقي — service worker */
-const CACHE = "souqi-v2";
+const CACHE = "souqi-v3";
 const SHELL = ["./icon-customer-192.png", "./icon-admin-192.png", "./icon-owner-192.png"];
 
 self.addEventListener("install", event => {
