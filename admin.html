@@ -2244,6 +2244,13 @@ async function sendSubscriptionRequest(){
 }
 
 
+function customerPhoneKey(value){
+  let digits=String(value||'').replace(/[^0-9]/g,'');
+  if(digits.startsWith('00'))digits=digits.slice(2);
+  if(digits.startsWith('20'))return digits;
+  if(digits.startsWith('0'))return '20'+digits.slice(1);
+  return digits;
+}
 let customerContactsCache=[];
 async function loadCustomerContacts(){
   if(!isMasterAdmin&&!managerMarketId)return;
@@ -2258,12 +2265,12 @@ async function loadCustomerContacts(){
   const {data:orders,error}=await orderQuery;
   if(error){if(box)box.textContent='تعذر تحميل دليل العملاء: '+error.message;return;}
 
-  const {data:profiles}=await db.from('souqi_customer_profiles').select('user_id,full_name,phone,whatsapp,address');
+  const {data:profiles}=await db.from('souqi_customer_profiles').select('user_id,full_name,phone,whatsapp,address,updated_at').order('updated_at',{ascending:false});
   const byUser=new Map();
   const byPhone=new Map();
   (profiles||[]).forEach(profile=>{
     if(profile.user_id)byUser.set(String(profile.user_id),profile);
-    const digits=String(profile.phone||'').replace(/[^0-9]/g,'');
+    const digits=customerPhoneKey(profile.phone);
     if(digits)byPhone.set(digits,profile);
   });
 
@@ -2271,7 +2278,8 @@ async function loadCustomerContacts(){
   if(isMasterAdmin){
     (profiles||[]).forEach(profile=>{
       if(!profile.user_id)return;
-      const key=String(profile.user_id);
+      const phoneDigits=customerPhoneKey(profile.phone);
+      const key=phoneDigits||String(profile.user_id);
       if(map.has(key))return;
       map.set(key,{
         key,
@@ -2287,8 +2295,8 @@ async function loadCustomerContacts(){
     });
   }
   (orders||[]).forEach(order=>{
-    const digits=String(order.phone||'').replace(/[^0-9]/g,'');
-    const key=String(order.customer_user_id||'').trim()||digits||('order-'+order.id);
+    const digits=customerPhoneKey(order.phone);
+    const key=digits||String(order.customer_user_id||'').trim()||('order-'+order.id);
     if(!map.has(key)){
       map.set(key,{
         key,
@@ -2312,7 +2320,7 @@ async function loadCustomerContacts(){
   });
 
   map.forEach(row=>{
-    const profile=byUser.get(String(row.user_id||''))||byPhone.get(String(row.phone||'').replace(/[^0-9]/g,''));
+    const profile=byUser.get(String(row.user_id||''))||byPhone.get(customerPhoneKey(row.phone));
     if(!profile)return;
     if(String(profile.full_name||'').trim())row.name=String(profile.full_name).trim();
     if(profile.phone)row.phone=profile.phone;
