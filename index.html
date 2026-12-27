@@ -720,7 +720,8 @@ function showAuthOverlay(show){$("customerAuthOverlay").classList.toggle("show",
 function setCustomerAuthState(session){customerSession=session||null;customerUser=session?.user||null;}
 async function saveNewCustomerProfile(){
   if(!customerUser||!pendingCustomerProfile)throw new Error("تعذر ربط بيانات الحساب. سجّل الدخول مرة أخرى.");
-  const row={user_id:customerUser.id,full_name:pendingCustomerProfile.full_name,phone:pendingCustomerProfile.phone,whatsapp:pendingCustomerProfile.whatsapp,address:pendingCustomerProfile.address,updated_at:new Date().toISOString()};
+  const liveUser=await requireLiveCustomer();
+  const row={user_id:liveUser.id,full_name:pendingCustomerProfile.full_name,phone:pendingCustomerProfile.phone,whatsapp:pendingCustomerProfile.whatsapp,address:pendingCustomerProfile.address,updated_at:new Date().toISOString()};
   const {error}=await supabase.from("souqi_customer_profiles").upsert(row,{onConflict:"user_id"});
   if(error)throw error;
   customerProfile=row;pendingCustomerProfile=null;
@@ -786,13 +787,24 @@ async function loadCustomerProfile(){
   if(customerProfile){$("profileFullName").value=customerProfile.full_name||"";$("profilePhone").value=customerProfile.phone||"";$("profileWhatsapp").value=customerProfile.whatsapp||"";$("profileAddress").value=customerProfile.address||"";fillCheckoutFromProfile();}
 }
 function fillCheckoutFromProfile(){if(!customerProfile)return;$("customerName").value=customerProfile.full_name||"";$("phone").value=customerProfile.phone||"";$("address").value=customerProfile.address||"";}
+async function requireLiveCustomer(){
+  const {data,error}=await supabase.auth.getUser();
+  if(error||!data?.user){
+    setAccountMessage("انتهت جلستك. سجّل الدخول من جديد وبعدها احفظ البيانات.");
+    showAuthOverlay(true);showAuthMode("login");
+    throw new Error("انتهت الجلسة. سجّل الدخول من جديد.");
+  }
+  if(!customerUser||customerUser.id!==data.user.id){setCustomerAuthState({user:data.user});}
+  return data.user;
+}
 async function saveCustomerProfile(){
   if(!customerUser)return setAccountMessage("سجّل الدخول أولًا.");
   const fullName=$("profileFullName").value.trim().replace(/\s+/g," ");if(fullName.split(" ").filter(Boolean).length!==4)return setAccountMessage("الاسم لازم يكون رباعي.");
   const phone=normalizeEgyptPhone($("profilePhone").value);const whatsapp=normalizeEgyptPhone($("profileWhatsapp").value);const address=$("profileAddress").value.trim();
   if(!validEgyptPhone(phone)||!validEgyptPhone(whatsapp)||!address)return setAccountMessage("راجع رقم الهاتف وواتساب والعنوان.");
   try{
-    const row={user_id:customerUser.id,full_name:fullName,phone,whatsapp,address,updated_at:new Date().toISOString()};const {error}=await supabase.from("souqi_customer_profiles").upsert(row,{onConflict:"user_id"});if(error)throw error;customerProfile=row;fillCheckoutFromProfile();setAccountMessage("تم حفظ بيانات الحساب.",true);
+    const liveUser=await requireLiveCustomer();
+    const row={user_id:liveUser.id,full_name:fullName,phone,whatsapp,address,updated_at:new Date().toISOString()};const {error}=await supabase.from("souqi_customer_profiles").upsert(row,{onConflict:"user_id"});if(error)throw error;customerProfile=row;fillCheckoutFromProfile();setAccountMessage("تم حفظ بيانات الحساب.",true);
   }catch(error){setAccountMessage("تعذر حفظ البيانات: "+error.message);}
 }
 async function changeCustomerPassword(){const password=$("profileNewPassword").value;if(password.length<8)return setAccountMessage("اكتب كلمة مرور جديدة من 8 أحرف على الأقل.");const {error}=await supabase.auth.updateUser({password});if(error)return setAccountMessage("تعذر تغيير كلمة المرور: "+error.message);$("profileNewPassword").value="";setAccountMessage("تم تغيير كلمة المرور بنجاح.",true);}
