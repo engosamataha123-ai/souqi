@@ -2236,48 +2236,96 @@ async function sendSubscriptionRequest(){
 let customerContactsCache=[];
 async function loadCustomerContacts(){
   if(!isMasterAdmin&&!managerMarketId)return;
-  const box=$('customerContactsList');box.textContent='جاري تحميل دليل العملاء...';
-  const {data,error}=await db.from('souqi_customer_profiles').select('user_id,full_name,phone,whatsapp,address,updated_at').order('full_name',{ascending:true});
-  if(error){box.textContent='تعذر تحميل دليل العملاء: '+error.message;return;}
-  customerContactsCache=data||[];renderCustomerContacts();
+  const box=$('customerContactsList');
+  if(box)box.textContent='جاري تحميل دليل العملاء...';
+
+  let orderQuery=db.from('orders')
+    .select('id,customer_name,phone,customer_whatsapp,customer_user_id,total,status,created_at,supermarket_id')
+    .order('created_at',{ascending:false});
+  if(!isMasterAdmin)orderQuery=orderQuery.eq('supermarket_id',managerMarketId);
+
+  const {data:orders,error}=await orderQuery;
+  if(error){if(box)box.textContent='تعذر تحميل دليل العملاء: '+error.message;return;}
+
+  const {data:profiles}=await db.from('souqi_customer_profiles').select('user_id,full_name,phone,whatsapp,address');
+  const byUser=new Map();
+  const byPhone=new Map();
+  (profiles||[]).forEach(profile=>{
+    if(profile.user_id)byUser.set(String(profile.user_id),profile);
+    const digits=String(profile.phone||'').replace(/[^0-9]/g,'');
+    if(digits)byPhone.set(digits,profile);
+  });
+
+  const map=new Map();
+  (orders||[]).forEach(order=>{
+    const digits=String(order.phone||'').replace(/[^0-9]/g,'');
+    const key=String(order.customer_user_id||'').trim()||digits||('order-'+order.id);
+    if(!map.has(key)){
+      map.set(key,{
+        key,
+        user_id:order.customer_user_id||null,
+        name:String(order.customer_name||'').trim()||'عميل بدون اسم',
+        phone:order.phone||'',
+        whatsapp:order.customer_whatsapp||'',
+        orders:0,
+        total:0,
+        last:null,
+        address:''
+      });
+    }
+    const row=map.get(key);
+    row.orders+=1;
+    row.total+=Number(order.total)||0;
+    if(order.created_at&&(!row.last||new Date(order.created_at)>new Date(row.last)))row.last=order.created_at;
+    if(!row.phone&&order.phone)row.phone=order.phone;
+    if(!row.whatsapp&&order.customer_whatsapp)row.whatsapp=order.customer_whatsapp;
+    if((!row.name||row.name==='عميل بدون اسم')&&String(order.customer_name||'').trim())row.name=String(order.customer_name).trim();
+  });
+
+  map.forEach(row=>{
+    const profile=byUser.get(String(row.user_id||''))||byPhone.get(String(row.phone||'').replace(/[^0-9]/g,''));
+    if(!profile)return;
+    if((!row.name||row.name==='عميل بدون اسم')&&profile.full_name)row.name=profile.full_name;
+    row.phone=row.phone||profile.phone||'';
+    row.whatsapp=row.whatsapp||profile.whatsapp||'';
+    row.address=profile.address||row.address;
+  });
+
+  customerContactsCache=[...map.values()].sort((a,b)=>b.total-a.total);
+  renderCustomerContacts();
 }
+
 function renderCustomerContacts(){
   const box=$('customerContactsList');if(!box)return;box.replaceChildren();
   const term=String($('customerContactsSearch')?.value||'').trim().toLowerCase();
-  const list=customerContactsCache.filter(c=>[c.full_name,c.phone,c.whatsapp].some(v=>String(v||'').toLowerCase().includes(term)));
-  if(!list.length){box.textContent=term?'لا توجد نتائج مطابقة.':'لا يوجد عملاء مرتبطون بطلبات هذا المتجر حتى الآن.';return;}
+  const list=customerContactsCache.filter(c=>[c.name,c.phone,c.whatsapp].some(v=>String(v||'').toLowerCase().includes(term)));
+  if(!list.length){
+    box.textContent=term?'لا توجد نتائج مطابقة.':'لا يوجد عملاء مرتبطون بطلبات هذا المتجر بعد.';
+    return;
+  }
   list.forEach(c=>{
-    const card=document.createElement('div');card.className='item';
-    addText(card,'h3',c.full_name||'عميل بدون اسم');
-    addText(card,'p','📞 رقم الهاتف: '+(c.phone||'غير مسجل'));
-    if(c.whatsapp){
-      const whatsappRow=document.createElement('p');
-      whatsappRow.append('🟢 رقم واتساب: ');
-      const digits=String(c.whatsapp).replace(/[^0-9]/g,'').replace(/^0/,'20');
-      const whatsappLink=document.createElement('a');
-      whatsappLink.href='https://wa.me/'+digits;
-      whatsappLink.target='_blank';
-      whatsappLink.rel='noopener noreferrer';
-      whatsappLink.textContent=c.whatsapp;
-      whatsappLink.style.color='var(--green)';
-      whatsappLink.style.fontWeight='800';
-      whatsappLink.style.textDecoration='underline';
-      whatsappRow.appendChild(whatsappLink);
-      card.appendChild(whatsappRow);
-      const link=document.createElement('a');
-      link.href='https://wa.me/'+digits;
-      link.target='_blank';
-      link.rel='noopener noreferrer';
-      link.className='primary';
-      link.textContent='فتح محادثة واتساب';
-      link.style.display='inline-block';
-      link.style.textDecoration='none';
-      link.style.marginTop='8px';
-      card.appendChild(link);
-    }else{
-      addText(card,'p','🟢 رقم واتساب: غير مسجل');
+    const card=document.createElement('div');
+    card.className='item';
+
+    addText(card,'h3',c.name||'عميل بدون اسم');
+    addText(card,'p','📞 '+ (c.phone||'رقم غير مسجل') + (c.whatsapp?'  ·  🟢 واتساب: '+c.whatsapp:''));
+    addText(card,'p','🧾 '+c.orders+' طلب · إجمالي '+(Number(c.total)||0).toLocaleString('ar-EG')+' جنيه');
+    if(c.last)addText(card,'small','آخر طلب: '+new Date(c.last).toLocaleString('ar-EG'));
+    if(c.address)addText(card,'small','📍 '+c.address);
+
+    const digits=String(c.whatsapp||c.phone||'').replace(/[^0-9]/g,'').replace(/^0/,'20');
+    if(digits){
+      const actions=document.createElement('div');
+      actions.className='inline-actions';
+      const wa=document.createElement('a');
+      wa.className='btn-wa';
+      wa.href='https://wa.me/'+digits;
+      wa.target='_blank';
+      wa.rel='noopener noreferrer';
+      wa.textContent='💬 واتساب';
+      actions.appendChild(wa);
+      card.appendChild(actions);
     }
-    if(c.address)addText(card,'p','📍 العنوان: '+c.address);
     box.appendChild(card);
   });
 }
