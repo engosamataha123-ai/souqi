@@ -615,7 +615,7 @@ let customerMap = null;
 let customerMarker = null;
 
 const $ = id => document.getElementById(id);
-const money = value => `${Number(value || 0).toLocaleString("ar-EG", {minimumFractionDigits:2, maximumFractionDigits:2})} جنيه`;
+const money = value => `${Number(value || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} جنيه`;
 
 function safeRead(key, fallback) {
   try {
@@ -804,8 +804,8 @@ async function syncCustomerFavorites(){
   favorites=new Set([...remote,...local]);saveFavorites();showProducts();
 }
 async function persistCustomerFavorite(id,isFavorite){if(!customerUser)return;if(isFavorite){const {error}=await supabase.from("souqi_customer_favorites").upsert({user_id:customerUser.id,product_id:String(id)},{onConflict:"user_id,product_id"});if(error)console.error(error);}else{const {error}=await supabase.from("souqi_customer_favorites").delete().eq("user_id",customerUser.id).eq("product_id",String(id));if(error)console.error(error);}}
-function renderCustomerFavorites(){const box=$("customerFavoriteList");if(!box)return;box.replaceChildren();const list=products.filter(p=>favorites.has(String(p.id)));if(!list.length){box.textContent="لا توجد منتجات مضافة للمفضلة حتى الآن.";return;}list.forEach(p=>{const item=document.createElement("div");item.className="account-favorite-item";const title=document.createElement("strong");title.textContent=p.name||"منتج";const price=document.createElement("p");price.textContent=Number(p.price||0).toLocaleString("ar-EG")+" جنيه";const remove=document.createElement("button");remove.className="btn btn-light";remove.type="button";remove.textContent="إزالة من المفضلة";remove.addEventListener("click",()=>toggleFavorite(p.id));item.append(title,price,remove);box.appendChild(item);});}
-async function loadCustomerPurchaseHistory(){const box=$("customerPurchaseHistory");if(!box||!customerUser)return;box.textContent="جاري تحميل المشتريات...";try{const {data:orders,error}=await supabase.from("orders").select("id,created_at,total,status,tracking_code,supermarket_id").eq("customer_user_id",customerUser.id).order("created_at",{ascending:false}).limit(50);if(error)throw error;box.replaceChildren();if(!orders?.length){box.textContent="لا توجد مشتريات سابقة حتى الآن.";return;}const ids=orders.map(o=>o.id);const {data:items,error:itemError}=await supabase.from("order_items").select("order_id,product_name,quantity,price").in("order_id",ids);if(itemError)throw itemError;orders.forEach(o=>{const card=document.createElement("div");card.className="account-history-item";const title=document.createElement("strong");title.textContent="طلب رقم "+o.id;const date=document.createElement("p");date.textContent=o.created_at?new Date(o.created_at).toLocaleString("ar-EG"):"";const status=document.createElement("p");status.textContent="الحالة: "+(o.status||"قيد المراجعة")+" • الإجمالي: "+Number(o.total||0).toLocaleString("ar-EG")+" جنيه";card.append(title,date,status);const orderLines=(items||[]).filter(i=>String(i.order_id)===String(o.id));orderLines.forEach(i=>{const line=document.createElement("p");line.textContent="• "+(i.product_name||"منتج")+" × "+i.quantity;card.appendChild(line);});const again=document.createElement("button");again.type="button";again.className="btn btn-light reorder-btn";again.textContent="🔁 اطلب تاني";again.addEventListener("click",()=>souqiReorder(orderLines));card.appendChild(again);box.appendChild(card);});}catch(error){box.textContent="تعذر تحميل المشتريات: "+error.message;}}
+function renderCustomerFavorites(){const box=$("customerFavoriteList");if(!box)return;box.replaceChildren();const list=products.filter(p=>favorites.has(String(p.id)));if(!list.length){box.textContent="لا توجد منتجات مضافة للمفضلة حتى الآن.";return;}list.forEach(p=>{const item=document.createElement("div");item.className="account-favorite-item";const title=document.createElement("strong");title.textContent=p.name||"منتج";const price=document.createElement("p");price.textContent=Number(p.price||0).toLocaleString("en-US")+" جنيه";const remove=document.createElement("button");remove.className="btn btn-light";remove.type="button";remove.textContent="إزالة من المفضلة";remove.addEventListener("click",()=>toggleFavorite(p.id));item.append(title,price,remove);box.appendChild(item);});}
+async function loadCustomerPurchaseHistory(){const box=$("customerPurchaseHistory");if(!box||!customerUser)return;box.textContent="جاري تحميل المشتريات...";try{const {data:orders,error}=await supabase.from("orders").select("id,created_at,total,status,tracking_code,supermarket_id").eq("customer_user_id",customerUser.id).order("created_at",{ascending:false}).limit(50);if(error)throw error;box.replaceChildren();if(!orders?.length){box.textContent="لا توجد مشتريات سابقة حتى الآن.";return;}const ids=orders.map(o=>o.id);const {data:items,error:itemError}=await supabase.from("order_items").select("order_id,product_name,quantity,price").in("order_id",ids);if(itemError)throw itemError;orders.forEach(o=>{const card=document.createElement("div");card.className="account-history-item";const title=document.createElement("strong");title.textContent="طلب رقم "+o.id;const date=document.createElement("p");date.textContent=o.created_at?new Date(o.created_at).toLocaleString("ar-EG"):"";const status=document.createElement("p");status.textContent="الحالة: "+(o.status||"قيد المراجعة")+" • الإجمالي: "+Number(o.total||0).toLocaleString("en-US")+" جنيه";card.append(title,date,status);const orderLines=(items||[]).filter(i=>String(i.order_id)===String(o.id));orderLines.forEach(i=>{const line=document.createElement("p");line.textContent="• "+(i.product_name||"منتج")+" × "+i.quantity;card.appendChild(line);});const again=document.createElement("button");again.type="button";again.className="btn btn-light reorder-btn";again.textContent="🔁 اطلب تاني";again.addEventListener("click",()=>souqiReorder(orderLines));card.appendChild(again);box.appendChild(card);});}catch(error){box.textContent="تعذر تحميل المشتريات: "+error.message;}}
 
 function getRequestedStoreSlug(){
   try{
@@ -958,6 +958,22 @@ function renderCustomerOffers() {
   });
 }
 
+function categoryIcon(name){
+  const n = String(name||"");
+  const map = [
+    [["فراخ","لحوم","سمك","لحم"],"🍗"],
+    [["خضار","فاكه","ورق"],"🥬"],
+    [["لبن","ألبان","جبن","بيض"],"🥛"],
+    [["عيش","مخبوز","فينو","توست"],"🍞"],
+    [["مشروب","عصير","مياه","شاي","قهوة","نسكافيه"],"🥤"],
+    [["منظف","صابون","مسحوق","كلور"],"🧼"],
+    [["دواء","طبي","صيدل","فيتامين"],"💊"],
+    [["الكترون","موبايل","شاحن","سماع"],"📱"],
+    [["سكر","أرز","مكرونة","زيت","دقيق","ملح","بقول"],"🛍️"]
+  ];
+  for (const [keys, emoji] of map) if (keys.some(k => n.includes(k))) return emoji;
+  return "🛒";
+}
 function createProductVisual(name) {
   const visual = document.createElement("div");
   visual.className = "product-visual";
@@ -973,11 +989,11 @@ function createProductVisual(name) {
   for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) % palettes.length;
   const palette = palettes[hash];
   visual.style.background = "linear-gradient(135deg," + palette[0] + "," + palette[1] + ")";
-  const letter = document.createElement("span");
-  letter.className = "product-letter";
-  letter.textContent = label.charAt(0) || "؟";
-  letter.style.color = palette[2];
-  visual.appendChild(letter);
+  const icon = document.createElement("span");
+  icon.className = "product-letter";
+  icon.style.color = palette[2];
+  icon.textContent = categoryIcon(label);
+  visual.appendChild(icon);
   return visual;
 }
 
