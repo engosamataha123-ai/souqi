@@ -2268,6 +2268,24 @@ async function loadCustomerContacts(){
   });
 
   const map=new Map();
+  if(isMasterAdmin){
+    (profiles||[]).forEach(profile=>{
+      if(!profile.user_id)return;
+      const key=String(profile.user_id);
+      if(map.has(key))return;
+      map.set(key,{
+        key,
+        user_id:profile.user_id,
+        name:String(profile.full_name||'').trim()||'عميل بدون اسم',
+        phone:profile.phone||'',
+        whatsapp:profile.whatsapp||'',
+        orders:0,
+        total:0,
+        last:null,
+        address:profile.address||''
+      });
+    });
+  }
   (orders||[]).forEach(order=>{
     const digits=String(order.phone||'').replace(/[^0-9]/g,'');
     const key=String(order.customer_user_id||'').trim()||digits||('order-'+order.id);
@@ -2296,10 +2314,10 @@ async function loadCustomerContacts(){
   map.forEach(row=>{
     const profile=byUser.get(String(row.user_id||''))||byPhone.get(String(row.phone||'').replace(/[^0-9]/g,''));
     if(!profile)return;
-    if((!row.name||row.name==='عميل بدون اسم')&&profile.full_name)row.name=profile.full_name;
-    row.phone=row.phone||profile.phone||'';
-    row.whatsapp=row.whatsapp||profile.whatsapp||'';
-    row.address=profile.address||row.address;
+    if(String(profile.full_name||'').trim())row.name=String(profile.full_name).trim();
+    if(profile.phone)row.phone=profile.phone;
+    if(profile.whatsapp)row.whatsapp=profile.whatsapp;
+    if(profile.address)row.address=profile.address;
   });
 
   customerContactsCache=[...map.values()].sort((a,b)=>b.total-a.total);
@@ -2309,9 +2327,9 @@ async function loadCustomerContacts(){
 function renderCustomerContacts(){
   const box=$('customerContactsList');if(!box)return;box.replaceChildren();
   const term=String($('customerContactsSearch')?.value||'').trim().toLowerCase();
-  const list=customerContactsCache.filter(c=>[c.name,c.phone,c.whatsapp].some(v=>String(v||'').toLowerCase().includes(term)));
+  const list=customerContactsCache.filter(c=>[c.name,c.phone,c.whatsapp,c.address].some(v=>String(v||'').toLowerCase().includes(term)));
   if(!list.length){
-    box.textContent=term?'لا توجد نتائج مطابقة.':'لا يوجد عملاء مرتبطون بطلبات هذا المتجر بعد.';
+    box.textContent=term?'لا توجد نتائج مطابقة.':'لا يوجد عملاء بعد. أي عميل يسجل في التطبيق ويحفظ بياناته هيظهر هنا.';
     return;
   }
   list.forEach(c=>{
@@ -2320,7 +2338,7 @@ function renderCustomerContacts(){
 
     addText(card,'h3',c.name||'عميل بدون اسم');
     addText(card,'p','📞 '+ (c.phone||'رقم غير مسجل') + (c.whatsapp?'  ·  🟢 واتساب: '+c.whatsapp:''));
-    addText(card,'p','🧾 '+c.orders+' طلب · إجمالي '+(Number(c.total)||0).toLocaleString('ar-EG')+' جنيه');
+    addText(card,'p',c.orders?('🧾 '+c.orders+' طلب · إجمالي '+(Number(c.total)||0).toLocaleString('en-US')+' جنيه'):'🧾 لسه ماعملش طلبات · مسجل في التطبيق');
     if(c.last)addText(card,'small','آخر طلب: '+new Date(c.last).toLocaleString('ar-EG'));
     if(c.address)addText(card,'small','📍 '+c.address);
 
