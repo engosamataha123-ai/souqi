@@ -529,7 +529,20 @@ body,h1,h2,h3,h4,button,input,select,textarea{font-family:var(--font-ui)}
 .panel,.card{transition:box-shadow .25s ease,border-color .25s ease}
 button{transition:transform .15s ease,box-shadow .15s ease}
 button:hover{box-shadow:0 8px 18px rgba(16,45,66,.12)}
+.quick-nav .nav-group-label{display:block;width:100%;font-size:11px;font-weight:900;letter-spacing:.3px;color:#7c8f9a;margin:12px 0 6px;padding:0 6px;opacity:.9}
+@media (min-width:760px){.quick-nav .nav-group-label{margin-top:6px}}
 </style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="سوقي">
+<meta property="og:title" content="سوقي — مركز إدارة المنصة">
+<meta property="og:description" content="المتاجر والاشتراكات والعمولات تحت إيدك.">
+<meta property="og:image" content="https://engosamataha123-ai.github.io/souqi/cover-owner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سوقي — مركز إدارة المنصة">
+<meta name="twitter:description" content="المتاجر والاشتراكات والعمولات تحت إيدك.">
+<meta name="twitter:image" content="https://engosamataha123-ai.github.io/souqi/cover-owner.png">
 </head>
 
 <body>
@@ -584,18 +597,23 @@ button:hover{box-shadow:0 8px 18px rgba(16,45,66,.12)}
   </div>
 
   <nav class="quick-nav">
+   <span class="nav-group-label">نظرة عامة</span>
    <a href="#overview">📊 الرئيسية</a>
-   <a href="#platformOps">🌐 إدارة المنصة</a>
-   <a href="#commissions">💰 العمولة والإيرادات</a>
-   <a href="#affiliates">🤝 المسوقون بالعمولة</a>
-   <a href="#payment">💳 بيانات الدفع</a>
-   <a href="#approvals">📨 موافقات الأسعار</a>
-   <a href="#joinRequests">👥 طلبات المديرين</a>
+   <span class="nav-group-label">المتاجر</span>
    <a href="#stores">🏪 المتاجر</a>
-   <a href="#oldRequests">🗂️ الطلبات القديمة</a>
    <a href="#storeCreationRequests">🏗️ طلبات إنشاء المتاجر <b id="storeCreationRequestCount" class="status pending">0</b></a>
+   <a href="#joinRequests">👥 طلبات المديرين</a>
    <a href="#managerAccounts">👤 حسابات المديرين</a>
+   <span class="nav-group-label">المالية</span>
+   <a href="#commissions">💰 العمولة والإيرادات</a>
    <a href="#storeCommissions">💰 عمولات المتاجر</a>
+   <a href="#approvals">📨 موافقات الأسعار</a>
+   <a href="#payment">💳 بيانات الدفع</a>
+   <span class="nav-group-label">النمو</span>
+   <a href="#affiliates">🤝 المسوقون بالعمولة</a>
+   <span class="nav-group-label">المنصة</span>
+   <a href="#platformOps">🌐 إدارة المنصة</a>
+   <a href="#oldRequests">🗂️ الطلبات القديمة</a>
   </nav>
 
   <section id="overview">
