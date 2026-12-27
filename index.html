@@ -466,6 +466,7 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
       </div>
       <div id="trackingResult" class="result" aria-live="polite"></div>
       <button class="btn btn-light" id="enablePushBtn" type="button" style="margin-top:10px;width:100%">🔔 فعّل إشعارات الطلب على الموبايل</button>
+      <div id="enablePushStatus" class="muted-note"></div>
       <div class="souqi-live" id="trackingLive" hidden><span class="dot"></span><span id="trackingLiveText">يتحدّث تلقائيًا كل 20 ثانية</span></div>
     </section>
 
@@ -1598,37 +1599,66 @@ function souqiPushButton(state) {
   }
 }
 
+function souqiPushStatus(text) {
+  const box = $("enablePushStatus");
+  if (box) box.textContent = text || "";
+}
+
+function souqiServiceWorkerReady(timeoutMs) {
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs || 8000))
+  ]);
+}
+
 async function souqiCheckPushState() {
   try {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       const button = $("enablePushBtn");
       if (button) button.hidden = true;
+      souqiPushStatus("المتصفح ده مش بيدعم الإشعارات.");
       return;
     }
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await souqiServiceWorkerReady(8000);
+    if (!registration) {
+      souqiPushStatus("لسه بنجهّز التطبيق على الجهاز. اقفل الصفحة وافتحها تاني وجرّب.");
+      return;
+    }
     const existing = await registration.pushManager.getSubscription();
     souqiPushButton(existing ? "on" : "off");
-  } catch (error) {}
+    souqiPushStatus(existing ? "" : "هيوصلك إشعار أول ما حالة طلبك تتغير، حتى لو التطبيق مقفول.");
+  } catch (error) {
+    souqiPushStatus("تعذر تجهيز الإشعارات: " + (error && error.message ? error.message : ""));
+  }
 }
 
 async function enablePushNotifications() {
   try {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       showToast("المتصفح ده مش بيدعم الإشعارات. جرّب تفتح التطبيق من كروم.");
+      souqiPushStatus("المتصفح ده مش بيدعم الإشعارات.");
       return;
     }
     if (!customerUser) {
       showToast("سجّل الدخول الأول عشان نربط الإشعارات بحسابك.");
+      souqiPushStatus("سجّل الدخول الأول.");
       showAuthOverlay(true);
       return;
     }
+    souqiPushStatus("بنجهّز الإشعارات...");
     const permission = await Notification.requestPermission();
     if (permission !== "granted") {
       showToast("الإشعارات مرفوضة. تقدر تسمح بها من إعدادات المتصفح.");
+      souqiPushStatus("الإشعارات مرفوضة من إعدادات المتصفح.");
       return;
     }
 
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await souqiServiceWorkerReady(8000);
+    if (!registration) {
+      showToast("التطبيق لسه بيجهّز نفسه. اقفل الصفحة وافتحها وجرّب تاني.");
+      souqiPushStatus("التطبيق لسه بيجهّز نفسه. جرّب تاني بعد لحظة.");
+      return;
+    }
     let subscription = await registration.pushManager.getSubscription();
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
@@ -1648,12 +1678,15 @@ async function enablePushNotifications() {
 
     if (error) {
       showToast("تعذر تفعيل الإشعارات: " + error.message);
+      souqiPushStatus("تعذر الحفظ: " + error.message);
       return;
     }
     souqiPushButton("on");
+    souqiPushStatus("الإشعارات مفعّلة على الجهاز ده ✅");
     showToast("تم تفعيل الإشعارات ✅ هنبلغك أول ما حالة طلبك تتغير.");
   } catch (error) {
     showToast("تعذر تفعيل الإشعارات على الجهاز ده.");
+    souqiPushStatus("خطأ: " + (error && error.message ? error.message : "غير معروف"));
   }
 }
 
