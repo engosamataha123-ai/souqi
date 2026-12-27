@@ -70,6 +70,8 @@ main{padding:16px 14px 0}
 .clear-search.show{display:block}
 .sort-select{width:116px;flex:none;border:1px solid #dfe7eb;border-radius:13px;background:#fbfcfd;padding:12px 8px;color:#536671;font-size:11px;min-height:47px}
 .filter-line{display:flex;gap:7px;overflow:auto;padding:12px 1px 2px;scrollbar-width:none}
+.cat-strip{gap:9px;padding:14px 1px 4px;scroll-behavior:smooth}
+.cat-strip .chip{padding:11px 17px;font-size:12.5px;border-radius:14px;min-height:42px}
 .filter-line::-webkit-scrollbar{display:none}
 .chip{border:1px solid #e3eaed;background:#fff;color:#63737d;border-radius:50px;padding:8px 13px;white-space:nowrap;font-size:11px;font-weight:bold}
 .chip.active{background:var(--navy);border-color:var(--navy);color:white}
@@ -141,7 +143,7 @@ main{padding:16px 14px 0}
 .toast.show{opacity:1;transform:translate(50%,0)}
 .skeleton{height:210px;border-radius:17px;background:linear-gradient(90deg,#f0f3f5,#fafbfc,#f0f3f5);background-size:200% 100%;animation:shimmer 1.4s infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
-@media(min-width:620px){main{padding:20px 22px 0}.topbar{padding:22px 26px 28px}.hero h2{font-size:30px}.products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 17px}.product-card{padding:12px}.product-visual{height:auto;aspect-ratio:1/1}.product-name{font-size:13px}.panel{padding:20px}.app-shell{padding-bottom:95px}}
+@media(min-width:620px){.customer-location-map{height:250px}main{padding:20px 22px 0}.topbar{padding:22px 26px 28px}.hero h2{font-size:30px}.products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 17px}.product-card{padding:12px}.product-visual{height:auto;aspect-ratio:1/1}.product-name{font-size:13px}.panel{padding:20px}.app-shell{padding-bottom:95px}}
 @media(min-width:1000px){.products-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}}
 @media(max-width:390px){main{padding-left:10px;padding-right:10px}.panel{padding:14px}.hero h2{font-size:22px}.hero-bag{font-size:45px}.sort-select{width:100px}.products-grid{gap:14px 10px}.product-card{padding:8px}.product-name{font-size:11px}.add-btn{padding:8px 7px;font-size:10px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
@@ -153,7 +155,7 @@ main{padding:16px 14px 0}
 .feed-meta{font-size:10px;color:var(--muted)}
 
 
-.customer-location-map{height:270px;width:100%;border-radius:14px;border:1px solid var(--line);margin:12px 0;z-index:1}
+.customer-location-map{height:200px;width:100%;border-radius:14px;border:1px solid var(--line);margin:12px 0;z-index:1}
 .location-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .location-actions button{flex:1;min-width:140px}
 .location-status{font-size:11px;line-height:1.8;color:var(--muted);margin-top:8px}
@@ -403,17 +405,12 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
       </div>
     </section>
 
-    <section class="panel" id="customerLocationSection">
+    <section class="panel" id="categoriesSection">
       <div class="section-head">
-        <div><div class="eyebrow">المتاجر القريبة منك</div><h2 class="section-title">حدد موقعك</h2><p class="section-sub">اختار موقعك الحالي أو اضغط على الخريطة لتحديده يدويًا، وسنعرض المتاجر التي تغطي منطقتك.</p></div>
-        <span style="font-size:26px">📍</span>
+        <div><div class="eyebrow">قبل ما تبدأ</div><h2 class="section-title">الأقسام</h2><p class="section-sub">اختار القسم اللي محتاجه، وهيظهر لك منتجاته على طول.</p></div>
+        <span style="font-size:26px" aria-hidden="true">🧭</span>
       </div>
-      <div id="customerLocationMap" class="customer-location-map"></div>
-      <div class="location-actions">
-        <button class="btn btn-primary" id="useMyLocationBtn" type="button">◎ استخدام موقعي الحالي</button>
-        <button class="btn btn-light" id="clearMyLocationBtn" type="button">إلغاء تحديد الموقع</button>
-      </div>
-      <div id="customerLocationStatus" class="location-status">لم يتم تحديد موقعك بعد. يمكنك التحديد من الخريطة أو استخدام موقع الجهاز.</div>
+      <div class="filter-line cat-strip" id="categoryFilters" aria-label="تصنيفات المنتجات"></div>
     </section>
 
     <section class="panel" id="offersSection">
@@ -438,7 +435,7 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
           <option value="name">الاسم</option>
         </select>
       </div>
-      <div class="filter-line" id="categoryFilters" aria-label="تصنيفات المنتجات"></div>
+      
       <div class="filter-line" aria-label="فلاتر المنتجات">
         <button class="chip active" id="allFilterBtn" type="button">كل المنتجات</button>
         <button class="chip" id="favoritesFilterBtn" type="button">♥ المفضلة</button>
@@ -446,6 +443,19 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
       <div class="products-grid" id="products" aria-live="polite">
         <div class="skeleton"></div><div class="skeleton"></div>
       </div>
+    </section>
+
+    <section class="panel" id="customerLocationSection">
+      <div class="section-head">
+        <div><div class="eyebrow">المتاجر القريبة منك</div><h2 class="section-title">حدد موقعك</h2><p class="section-sub">اختار موقعك الحالي أو اضغط على الخريطة لتحديده يدويًا، وسنعرض المتاجر التي تغطي منطقتك.</p></div>
+        <span style="font-size:26px">📍</span>
+      </div>
+      <div id="customerLocationMap" class="customer-location-map"></div>
+      <div class="location-actions">
+        <button class="btn btn-primary" id="useMyLocationBtn" type="button">◎ استخدام موقعي الحالي</button>
+        <button class="btn btn-light" id="clearMyLocationBtn" type="button">إلغاء تحديد الموقع</button>
+      </div>
+      <div id="customerLocationStatus" class="location-status">لم يتم تحديد موقعك بعد. يمكنك التحديد من الخريطة أو استخدام موقع الجهاز.</div>
     </section>
 
     <section class="panel cart-panel" id="cartSection">
@@ -830,8 +840,8 @@ function applyStorefrontProfile(profile){
 function renderCategoryFilters(){
   const box=$("categoryFilters");if(!box)return;box.replaceChildren();
   const values=[...new Set(products.map(p=>String(p.category_name||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
-  const all=document.createElement("button");all.type="button";all.className="chip"+(activeCategory===""?" active":"");all.textContent="كل التصنيفات";all.addEventListener("click",()=>{activeCategory="";renderCategoryFilters();showProducts();});box.appendChild(all);
-  values.forEach(value=>{const b=document.createElement("button");b.type="button";b.className="chip"+(activeCategory===value?" active":"");b.textContent=value;b.addEventListener("click",()=>{activeCategory=value;renderCategoryFilters();showProducts();});box.appendChild(b);});
+  const all=document.createElement("button");all.type="button";all.className="chip"+(activeCategory===""?" active":"");all.textContent="كل التصنيفات";all.addEventListener("click",()=>{activeCategory="";renderCategoryFilters();showProducts();document.getElementById("productsSection")?.scrollIntoView({behavior:"smooth",block:"start"});});box.appendChild(all);
+  values.forEach(value=>{const b=document.createElement("button");b.type="button";b.className="chip"+(activeCategory===value?" active":"");b.textContent=value;b.addEventListener("click",()=>{activeCategory=value;renderCategoryFilters();showProducts();document.getElementById("productsSection")?.scrollIntoView({behavior:"smooth",block:"start"});});box.appendChild(b);});
 }
 
 async function loadData() {
