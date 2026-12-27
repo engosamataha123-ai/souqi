@@ -563,6 +563,13 @@ html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.12)}
 .souqi-bell{position:relative;width:36px;height:36px;border-radius:12px;color:#e8f6f1;display:grid;place-items:center}
 .souqi-bell-badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;border-radius:10px;background:#e2493f;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .souqi-bell-badge[hidden]{display:none}
+.souqi-push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin:0 0 16px;box-shadow:var(--shadow)}
+.souqi-push-text{flex:1 1 210px;min-width:0}
+.souqi-push-text strong{display:block;font-size:14px;color:var(--text);margin-bottom:4px}
+.souqi-push-text small{display:block;font-size:12px;line-height:1.7;color:var(--muted)}
+.souqi-push-card button{flex:none;white-space:nowrap;padding:11px 16px;border-radius:11px}
+html[data-theme="dark"] .souqi-push-card{background:var(--white);border-color:var(--border);color:var(--text)}
+
 </style><style>html,body{overflow-x:hidden}</style></head>
 
 <body>
@@ -638,6 +645,13 @@ html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.12)}
   </nav>
 
   <section id="overview">
+  <div class="souqi-push-card" id="souqiPushCard">
+   <div class="souqi-push-text">
+    <strong>🔔 إشعارات سوقي على الموبايل</strong>
+    <small id="souqiPushStatus">فعّلها مرة واحدة، وهيوصلك إشعار أول ما يوصل طلب انضمام مدير جديد حتى لو اللوحة مقفولة.</small>
+   </div>
+   <button class="primary" id="souqiPushBtn" type="button">فعّل الإشعارات</button>
+  </div>
    <div class="stats">
     <div class="stat">
      <div class="stat-label"><span>إجمالي المتاجر</span><span class="stat-icon">🏪</span></div>
@@ -1901,6 +1915,72 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     if(target)target.click();
   });
   tick();setInterval(tick,60000);
+})();
+
+/* ===== Souqi web push (owner) ===== */
+(function(){
+  const SOUQI_VAPID_PUBLIC="BEJFHenxp3U5oA_xe2y88H37sItjBek2q1QGBsD3VeZ6IqI8ygU7RqaHWHrgHIN8C1OpZGoKU7XYwrY5cwpE-L8";
+  const card=document.getElementById('souqiPushCard');
+  const button=document.getElementById('souqiPushBtn');
+  const statusBox=document.getElementById('souqiPushStatus');
+  if(!card||!button)return;
+  function setStatus(t){if(statusBox)statusBox.textContent=t||'';}
+  function paint(state){
+    if(state==='on'){button.textContent='✅ الإشعارات مفعّلة على الجهاز ده';button.disabled=true;}
+    else if(state==='busy'){button.textContent='بنجهّز الإشعارات...';button.disabled=true;}
+    else{button.textContent='فعّل الإشعارات';button.disabled=false;}
+  }
+  function toBytes(b64){
+    const pad='='.repeat((4-b64.length%4)%4);
+    const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));
+    const out=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+    return out;
+  }
+  function swReady(ms){return Promise.race([navigator.serviceWorker.ready,new Promise(function(r){setTimeout(function(){r(null);},ms||8000);})]);}
+  async function whoAmI(){try{const res=await db.auth.getUser();return res&&res.data?res.data.user:null;}catch(e){return null;}}
+  async function check(){
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)){paint('off');button.disabled=true;setStatus('المتصفح ده مش بيدعم الإشعارات. افتح اللوحة من كروم أو سفاري.');return;}
+    const user=await whoAmI();
+    if(!user){paint('off');button.disabled=true;setStatus('سجّل الدخول الأول عشان نربط الإشعارات بحسابك.');return;}
+    const reg=await swReady(8000);
+    if(!reg){setStatus('لسه بنجهّز اللوحة على الجهاز. اقفل الصفحة وافتحها تاني وجرّب.');return;}
+    const existing=await reg.pushManager.getSubscription();
+    paint(existing?'on':'off');
+    setStatus(existing?'هيوصلك إشعار على الموبايل أول ما يوصل طلب انضمام، حتى لو اللوحة مقفولة.':'فعّلها مرة واحدة، وهيوصلك إشعار أول ما يوصل طلب انضمام مدير جديد حتى لو اللوحة مقفولة.');
+  }
+  async function enable(){
+    try{
+      if(!('serviceWorker' in navigator)||!('PushManager' in window)){setStatus('المتصفح ده مش بيدعم الإشعارات.');return;}
+      const user=await whoAmI();
+      if(!user){setStatus('سجّل الدخول الأول.');return;}
+      paint('busy');setStatus('بنجهّز الإشعارات...');
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted'){paint('off');setStatus('الإشعارات مرفوضة. تقدر تسمح بها من إعدادات المتصفح.');return;}
+      const reg=await swReady(8000);
+      if(!reg){paint('off');setStatus('اللوحة لسه بتجهّز نفسها. جرّب تاني بعد لحظة.');return;}
+      let sub=await reg.pushManager.getSubscription();
+      if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:toBytes(SOUQI_VAPID_PUBLIC)});}
+      const payload=sub.toJSON();
+      const {error}=await db.from('souqi_push_subscriptions').upsert({
+        user_id:user.id,
+        audience:'owner',
+        supermarket_id:null,
+        endpoint:payload.endpoint,
+        p256dh:payload.keys.p256dh,
+        auth:payload.keys.auth
+      },{onConflict:'endpoint'});
+      if(error){paint('off');setStatus('تعذر الحفظ: '+error.message);return;}
+      paint('on');setStatus('الإشعارات مفعّلة على الجهاز ده ✅');
+      if(typeof showMessage==='function')showMessage('تم تفعيل الإشعارات ✅ هنبلغك أول ما يوصل طلب انضمام جديد.');
+    }catch(error){
+      paint('off');
+      setStatus('تعذر تفعيل الإشعارات: '+(error&&error.message?error.message:'غير معروف'));
+    }
+  }
+  button.addEventListener('click',enable);
+  try{db.auth.onAuthStateChange(function(){setTimeout(check,400);});}catch(e){}
+  check();
 })();
 </script></body>
 </html>
