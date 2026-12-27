@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوقي — خطوات النشر</title>
+<style>
+body{font-family:Tajawal,Arial,sans-serif;background:#f3f6f8;color:#203544;margin:0;padding:18px;line-height:1.9}
+.wrap{max-width:640px;margin:auto}
+h1{font-size:22px;color:#102f45;margin:0 0 6px}
+p.sub{color:#71818c;font-size:13px;margin:0 0 18px}
+.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(16,47,69,.07)}
+h2{font-size:16px;color:#087e67;margin:0 0 10px}
+ol,ul{margin:0;padding-inline-start:22px}
+li{margin-bottom:9px;font-size:14px}
+code{background:#eef4f6;border-radius:6px;padding:2px 6px;font-size:13px;direction:ltr;display:inline-block}
+a{color:#087e67}
+.note{background:#fff8e7;border:1px solid #f5e8c6;border-radius:12px;padding:12px;font-size:13px;color:#806323}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+.files div{background:#f6faf9;border-radius:8px;padding:6px 9px;direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>سوقي — خطوات النشر</h1>
+<p class="sub">اتفضل، كل حاجة جاهزة. إنت عليك 5 دقايق بس.</p>
+
+<div class="card">
+<h2>الملفات اللي في الفولدر</h2>
+<div class="files">
+<div>index.html</div><div>admin.html</div><div>owner.html</div>
+<div>manifest.json</div><div>manifest-admin.json</div><div>manifest-owner.json</div>
+<div>sw.js</div><div>icon-192.png</div><div>icon-512.png</div>
+</div>
+<p style="font-size:13px;color:#71818c;margin:12px 0 0">لازم كلهم يفضلوا في نفس الفولدر، وبنفس الأسماء دي بالظبط.</p>
+</div>
+
+<div class="card">
+<h2>النشر على GitHub Pages (مجاني)</h2>
+<ol>
+<li>افتح <a href="https://github.com/signup">github.com/signup</a> واعمل حساب لو معندكش.</li>
+<li>من الصفحة الرئيسية: <b>New repository</b>، الاسم <code>souqi</code>، واختار <b>Public</b>، ثم <b>Create</b>.</li>
+<li>جوه الريبو: <b>Add file</b> ← <b>Upload files</b>، وارفع الـ 9 ملفات كلهم مرة واحدة.</li>
+<li>انزل تحت واضغط <b>Commit changes</b>.</li>
+<li>من <b>Settings</b> ← <b>Pages</b>: تحت <b>Branch</b> اختار <code>main</code> و <code>/ (root)</code>، ثم <b>Save</b>.</li>
+<li>استنى دقيقة، وبعدين افتح:
+<br><code>https://اسم-حسابك.github.io/souqi/</code> ← ده تطبيق العميل
+<br><code>https://اسم-حسابك.github.io/souqi/admin.html</code> ← لوحة المتجر
+<br><code>https://اسم-حسابك.github.io/souqi/owner.html</code> ← لوحة المنصة
+</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>بعد ما يشتغل</h2>
+<ul>
+<li>افتح لينك تطبيق العميل من موبايلك، واختار من المتصفح <b>إضافة إلى الشاشة الرئيسية</b>. هيتثبت كتطبيق بأيقونته.</li>
+<li>افتح لوحة المتجر وسيبها مفتوحة، واعمل طلب من تطبيق العميل من موبايل تاني: لازم تسمع صوت وتشوف عدّاد أحمر على زر الطلبات.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>لو حصلت مشكلة</h2>
+<div class="note">لو الصفحة فتحت بيضاء أو ظهر خطأ 404، اتأكد إن الملفات في <b>جذر</b> الريبو مش جوه فولدر، وإن اسم الريبو مكتوب صح في اللينك.</div>
+</div>
+
+<p style="text-align:center;color:#93a0a7;font-size:12px;margin-top:20px">سوقي 💚</p>
+</div>
+</body>
+</html>
