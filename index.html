@@ -538,6 +538,12 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
           <button class="btn btn-light" id="customerLogoutBtn" type="button">تسجيل الخروج</button>
         </div></div>
         <div class="account-card"><h3>مشترياتي السابقة</h3><div id="customerPurchaseHistory"><div class="empty-state">سجّل الدخول لعرض مشترياتك.</div></div></div>
+        <div class="account-card" id="installCard" style="display:none">
+          <h3>ثبّت سوقي على موبايلك</h3>
+          <p style="font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 10px">هتلاقي أيقونة سوقي على الشاشة الرئيسية، وتفتح أسرع وتوصلك إشعارات الطلب.</p>
+          <button class="btn btn-primary" id="installAppBtn" type="button">ثبّت التطبيق</button>
+          <div id="installAppStatus" class="muted-note"></div>
+        </div>
         <div class="account-card"><h3>منتجاتي المفضلة ♥</h3><div id="customerFavoriteList"><div class="empty-state">سجّل الدخول لعرض مفضلاتك.</div></div></div>
       </div>
       <div class="account-danger"><strong>حذف الحساب</strong><p>سيتم حذف بيانات الحساب الشخصية وإخفاء ربط الحساب بالطلبات السابقة، مع الاحتفاظ بسجلات الطلبات اللازمة للمتجر.</p><button class="btn btn-light" id="deleteCustomerAccountBtn" type="button">حذف حسابي نهائيًا</button></div>
@@ -741,6 +747,26 @@ async function finishCustomerLogin(){
   renderCustomerFavorites();
   fillCheckoutFromProfile();
   showToast("تم تسجيل الدخول بنجاح");
+}
+let souqiInstallPrompt=null;
+function isIosSafari(){
+  const ua=String(navigator.userAgent||"");
+  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  return ios && !/CriOS|FxiOS|EdgiOS/.test(ua);
+}
+function showInstallCard(){const c=$("installCard");if(c)c.style.display="block";}
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();souqiInstallPrompt=event;showInstallCard();});
+window.addEventListener("appinstalled",()=>{souqiInstallPrompt=null;const c=$("installCard");if(c)c.style.display="none";});
+async function installSouqi(){
+  const status=$("installAppStatus");
+  if(souqiInstallPrompt){
+    souqiInstallPrompt.prompt();
+    try{await souqiInstallPrompt.userChoice;}catch(error){}
+    souqiInstallPrompt=null;
+    if(status)status.textContent="تم. هتلاقي أيقونة سوقي على الشاشة الرئيسية.";
+    return;
+  }
+  if(status)status.textContent=isIosSafari()?"من سفاري: اضغط زر المشاركة ⬆️ تحت، وبعدها «إضافة إلى الشاشة الرئيسية».":"افتح القائمة في المتصفح واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
 }
 function updateGuestBar(){
   const bar=$("guestBar");if(!bar)return;
@@ -1686,6 +1712,8 @@ $("customerLoginBtn").addEventListener("click",customerLogin);
 $("customerSignupBtn").addEventListener("click",customerSignup);
 
 $("saveCustomerProfileBtn").addEventListener("click",saveCustomerProfile);
+$("installAppBtn")?.addEventListener("click",installSouqi);
+if(isIosSafari()&&!window.matchMedia("(display-mode: standalone)").matches)showInstallCard();
 
 $("changeCustomerPasswordBtn").addEventListener("click",changeCustomerPassword);
 $("customerLogoutBtn").addEventListener("click",logoutCustomer);
