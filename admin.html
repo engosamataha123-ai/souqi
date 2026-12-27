@@ -2373,16 +2373,49 @@ function showOrders(){
     const actions=document.createElement('div');
     actions.className='inline-actions';
 
-    button(actions,'قبول الطلب','accept',()=>updateOrder(o.id,'مقبول'));
-    button(actions,'رفض الطلب','delete',()=>updateOrder(o.id,'مرفوض'));
+    souqiOrderActions(actions,o);
 
     row.appendChild(actions);
     list.appendChild(row);
   });
 }
 
+const SOUQI_STATUS_ACTIONS = {
+  'مقبول':'قبول الطلب',
+  'مرفوض':'رفض الطلب',
+  'جاري التجهيز':'بدء التجهيز',
+  'في الطريق':'خرج للتوصيل',
+  'تم التسليم':'تم التسليم',
+  'ملغي':'إلغاء الطلب'
+};
+
+function souqiOrderActions(actions,order){
+  const raw=String(order.status||'').trim();
+  const key=raw.toLowerCase();
+  const isNew=!raw||raw==='جديد'||key==='new'||key==='pending'||raw==='قيد المراجعة';
+
+  if(isNew){
+    button(actions,'قبول الطلب','accept',()=>updateOrder(order.id,'مقبول'));
+    button(actions,'رفض الطلب','delete',()=>updateOrder(order.id,'مرفوض'));
+    return;
+  }
+  if(raw==='مقبول'){
+    button(actions,'بدء التجهيز','accept',()=>updateOrder(order.id,'جاري التجهيز'));
+    button(actions,'إلغاء الطلب','delete',()=>updateOrder(order.id,'ملغي'));
+    return;
+  }
+  if(raw==='جاري التجهيز'){
+    button(actions,'خرج للتوصيل','accept',()=>updateOrder(order.id,'في الطريق'));
+    button(actions,'إلغاء الطلب','delete',()=>updateOrder(order.id,'ملغي'));
+    return;
+  }
+  if(raw==='في الطريق'){
+    button(actions,'تم التسليم','accept',()=>updateOrder(order.id,'تم التسليم'));
+  }
+}
+
 async function updateOrder(id,status){
-  const action=status==='مقبول'?'قبول الطلب':'رفض الطلب';
+  const action=SOUQI_STATUS_ACTIONS[status]||'تحديث حالة';
 
   if(!confirm('هل تريد '+action+' رقم '+id+'؟'))return;
 
