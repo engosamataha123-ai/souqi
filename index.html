@@ -375,7 +375,25 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
 <meta name="twitter:image" content="https://engosamataha123-ai.github.io/souqi/cover-index.png">
 <style>.souqi-bell{position:relative;width:36px;height:36px;border-radius:12px;color:#e8f6f1;display:grid;place-items:center}
 .souqi-bell-badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;border-radius:10px;background:#e2493f;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.souqi-bell-badge[hidden]{display:none}</style></head>
+.souqi-bell-badge[hidden]{display:none}
+/* ===== أورنج كاش: صورة التحويل ===== */
+.pay-option.disabled{opacity:.55;cursor:not-allowed}
+.pay-badge{margin-inline-start:auto;font-size:10px;font-weight:900;background:#eef3f6;color:#567080;border-radius:20px;padding:3px 8px}
+.proof-box{margin-top:14px;border:1px solid #f0d9b8;background:#fffaf2;border-radius:15px;padding:14px}
+.proof-head{font-size:13px;font-weight:900;color:#8a5a12;margin-bottom:8px}
+.proof-info{font-size:12px;line-height:1.9;color:#5f5238;margin-bottom:10px;white-space:pre-line}
+.proof-status{font-size:12px;line-height:1.8;margin-top:10px;color:#1b6b45}
+.proof-status.error{color:#b3373f}
+.proof-preview{display:block;width:100%;max-width:260px;border-radius:12px;border:1px solid #f0d9b8;margin-top:10px}
+.pay-line.rejected{background:#fdf3f4;border-color:#f0c9cc;color:#a3323b}
+html[data-theme="dark"] .proof-box{background:#241d12;border-color:#4a3a22}
+html[data-theme="dark"] .proof-head{color:#e0b877}
+html[data-theme="dark"] .proof-info{color:#cbb894}
+html[data-theme="dark"] .proof-status{color:#7fd3ae}
+html[data-theme="dark"] .proof-status.error{color:#f19aa1}
+html[data-theme="dark"] .pay-line.rejected{background:#2a1a1c;border-color:#5b2d31;color:#f19aa1}
+html[data-theme="dark"] .pay-badge{background:#12202a;color:#9fb0b9}
+</style></head>
 <body>
 <div class="app-shell">
   <header class="topbar" id="homeSection">
@@ -538,6 +556,15 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
         <button id="trackBtn" type="button">متابعة الطلب</button>
       </div>
       <div id="trackingResult" class="result" aria-live="polite"></div>
+      <div class="proof-box" id="paymentProofBox" hidden>
+        <div class="proof-head">🟠 تحويل أورنج كاش</div>
+        <div class="proof-info" id="paymentProofInfo"></div>
+        <input type="file" id="paymentProofFile" accept="image/*" hidden>
+        <button class="btn btn-primary" id="paymentProofUploadBtn" type="button">📷 ارفع صورة التحويل</button>
+        <div class="proof-status" id="paymentProofStatus" hidden></div>
+        <img id="paymentProofPreview" class="proof-preview" alt="صورة التحويل" hidden>
+      </div>
+
       <button class="btn btn-light" id="enablePushBtn" type="button" style="margin-top:10px;width:100%">🔔 فعّل إشعارات الطلب على الموبايل</button>
       <div id="enablePushStatus" class="muted-note"></div>
       <div class="souqi-live" id="trackingLive" hidden><span class="dot"></span><span id="trackingLiveText">يتحدّث تلقائيًا كل 20 ثانية</span></div>
@@ -1588,6 +1615,7 @@ async function trackOrder(silent = false) {
     addResultLine(box, "رقم الطلب", String(order.order_id));
     addResultLine(box, "حالة الطلب", String(order.order_status || "جديد"));
     renderOrderTimeline(box, order.order_status);
+    souqiRenderPaymentStatus(box, code);
 
     const shareBtn = document.createElement("button");
     shareBtn.type = "button";
@@ -1917,7 +1945,7 @@ function souqiUpdatePaymentInfo(options) {
   } else if (souqiPayMethod === "wallet" && options && options.wallet_number) {
     info.hidden = false;
     ref.hidden = false;
-    info.textContent = "حوّل على المحفظة: " + options.wallet_number + (options.wallet_name ? " (" + options.wallet_name + ")" : "") + " — وبعد التحويل اكتب رقم العملية تحت.";
+    info.textContent = "حوّل على أورنج كاش: " + options.wallet_number + (options.wallet_name ? " (" + options.wallet_name + ")" : "") + " — وبعد التحويل ارفع صورة التحويل في متابعة الطلب، والمتجر يأكد الدفع.";
   } else {
     info.hidden = true;
     ref.hidden = true;
@@ -1933,7 +1961,7 @@ function souqiRenderPaymentOptions(options) {
   const list = [];
   if (!options || options.accepts_cash !== false) list.push({ key: "cash", label: "💵 كاش عند الاستلام" });
   if (options && options.accepts_instapay) list.push({ key: "instapay", label: "🏦 انستاباي" });
-  if (options && options.accepts_wallet) list.push({ key: "wallet", label: "📱 محفظة إلكترونية" });
+  if (options && options.accepts_wallet) list.push({ key: "wallet", label: "🟠 أورنج كاش" });
   if (!list.some(option => option.key === souqiPayMethod)) souqiPayMethod = "cash";
 
   list.forEach(option => {
@@ -1955,6 +1983,22 @@ function souqiRenderPaymentOptions(options) {
     label.append(radio, text);
     box.appendChild(label);
   });
+
+  // بطاقة بنكية: مكان محجوز، مقفول لحد ما يبقى فيه حساب بوابة دفع (Paymob).
+  const cardLabel = document.createElement("label");
+  cardLabel.className = "pay-option disabled";
+  cardLabel.title = "الدفع بالبطاقة هيتاح لما يتم ربط بوابة دفع مثل Paymob";
+  const cardRadio = document.createElement("input");
+  cardRadio.type = "radio";
+  cardRadio.name = "souqiPay";
+  cardRadio.disabled = true;
+  const cardText = document.createElement("span");
+  cardText.textContent = "💳 بطاقة بنكية";
+  const cardBadge = document.createElement("span");
+  cardBadge.className = "pay-badge";
+  cardBadge.textContent = "قريبًا";
+  cardLabel.append(cardRadio, cardText, cardBadge);
+  box.appendChild(cardLabel);
 
   souqiUpdatePaymentInfo(options);
 }
@@ -2192,6 +2236,154 @@ loadData();
   });
   tick();setInterval(tick,60000);
 })();
+/* ===== أورنج كاش: صورة التحويل + تأكيد المتجر ===== */
+const SOUQI_PROOF_BUCKET = "souqi-payment-proofs";
+let souqiProofTracking = null;
+let souqiProofFile = null;
+
+function souqiProofClose() {
+  const box = $("paymentProofBox");
+  if (box) box.hidden = true;
+  souqiProofTracking = null;
+  souqiProofFile = null;
+}
+
+function souqiProofOpen(trackingCode, info) {
+  const box = $("paymentProofBox");
+  const text = $("paymentProofInfo");
+  const status = $("paymentProofStatus");
+  const preview = $("paymentProofPreview");
+  if (!box || !text) return;
+  souqiProofTracking = trackingCode;
+  const lines = [];
+  lines.push("حوّل مبلغ " + Number(info.total || 0).toLocaleString("en-US") + " جنيه على محفظة أورنج كاش:");
+  lines.push("📱 " + (info.wallet_number || "رقم المحفظة لم يُضف بعد") + (info.wallet_name ? " (" + info.wallet_name + ")" : ""));
+  lines.push("بعد التحويل، صوّر إيصال التحويل وارفعه هنا. المتجر يراجع الصورة ويأكد الدفع.");
+  if (info.rejected) lines.push("سبب رفض الصورة السابقة: " + info.rejected);
+  text.textContent = lines.join("\n");
+  box.hidden = false;
+  if (status) { status.hidden = true; status.textContent = ""; status.classList.remove("error"); }
+  if (preview) { preview.hidden = true; preview.removeAttribute("src"); }
+  souqiProofFile = null;
+  const file = $("paymentProofFile");
+  if (file) file.value = "";
+}
+
+async function souqiCompressProof(file) {
+  if (!file || !String(file.type || "").startsWith("image/")) throw new Error("الملف ليس صورة.");
+  let source = null;
+  try { source = await createImageBitmap(file); } catch (_) { source = null; }
+  if (!source) {
+    source = await new Promise((resolve, reject) => {
+      const image = new Image();
+      const url = URL.createObjectURL(file);
+      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("تعذر قراءة الصورة.")); };
+      image.src = url;
+    });
+  }
+  const width = source.width || source.naturalWidth || 0;
+  const height = source.height || source.naturalHeight || 0;
+  const scale = Math.min(1, 1400 / Math.max(width || 1, height || 1));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  if (source.close) source.close();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+  if (!blob) throw new Error("تعذر ضغط الصورة.");
+  return new File([blob], "transfer.jpg", { type: "image/jpeg" });
+}
+
+async function souqiUploadProof() {
+  const button = $("paymentProofUploadBtn");
+  const status = $("paymentProofStatus");
+  if (!souqiProofFile) return showToast("اختار صورة التحويل الأول");
+  if (!souqiProofTracking) return;
+  const userResult = await supabase.auth.getUser();
+  const user = userResult.data && userResult.data.user;
+  if (!user) return showToast("سجّل الدخول الأول");
+  if (button) { button.disabled = true; button.textContent = "جاري رفع الصورة..."; }
+  try {
+    const file = await souqiCompressProof(souqiProofFile);
+    const path = user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + ".jpg";
+    const upload = await supabase.storage.from(SOUQI_PROOF_BUCKET).upload(path, file, { contentType: "image/jpeg", upsert: false });
+    if (upload.error) throw upload.error;
+    const referenceField = $("paymentReference");
+    const result = await supabase.rpc("souqi_set_order_payment_proof", {
+      p_tracking_code: souqiProofTracking,
+      p_path: path,
+      p_reference: referenceField && referenceField.value.trim() ? referenceField.value.trim() : null
+    });
+    if (result.error) throw result.error;
+    if (status) { status.hidden = false; status.classList.remove("error"); status.textContent = "تم رفع صورة التحويل ✓ المتجر هيراجعها ويأكد الدفع."; }
+    showToast("تم رفع صورة التحويل");
+    await trackOrder(true);
+  } catch (error) {
+    if (status) { status.hidden = false; status.classList.add("error"); status.textContent = "تعذر رفع صورة التحويل: " + (error.message || "حاول تاني"); }
+    showToast("تعذر رفع صورة التحويل");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "📷 ارفع صورة التحويل"; }
+  }
+}
+
+async function souqiRenderPaymentStatus(box, code) {
+  try {
+    const result = await supabase.rpc("souqi_customer_payment_status", { p_tracking_code: code });
+    if (result.error || !result.data) return;
+    const payment = result.data;
+    const labels = { cash: "كاش عند الاستلام", wallet: "أورنج كاش", instapay: "انستاباي" };
+    const states = {
+      cash_on_delivery: "يُحصّل عند التسليم",
+      paid: "تم الدفع ✓",
+      pending: "بانتظار التحويل",
+      pending_confirmation: "بانتظار تأكيد الدفع",
+      rejected: "الدفع مرفوض"
+    };
+    const line = document.createElement("div");
+    line.className = "pay-line" + (payment.payment_status === "paid" ? " paid" : "");
+    line.textContent = "💳 الدفع: " + (labels[payment.payment_method] || "غير محدد") + " • " + (states[payment.payment_status] || payment.payment_status || "");
+    box.appendChild(line);
+    if (payment.payment_method === "wallet") {
+      if (payment.payment_status === "rejected" && payment.payment_rejected_reason) {
+        const why = document.createElement("div");
+        why.className = "pay-line rejected";
+        why.textContent = "سبب الرفض: " + payment.payment_rejected_reason + " — ارفع صورة تحويل صحيحة.";
+        box.appendChild(why);
+      }
+      if (payment.payment_status === "paid") souqiProofClose();
+      else souqiProofOpen(code, {
+        total: payment.total,
+        wallet_number: payment.wallet_number,
+        wallet_name: payment.wallet_name,
+        rejected: payment.payment_rejected_reason || ""
+      });
+    } else {
+      souqiProofClose();
+    }
+  } catch (error) {}
+}
+
+(function initSouqiProof() {
+  const file = $("paymentProofFile");
+  const button = $("paymentProofUploadBtn");
+  const preview = $("paymentProofPreview");
+  const status = $("paymentProofStatus");
+  if (file) file.addEventListener("change", () => {
+    souqiProofFile = file.files && file.files[0] ? file.files[0] : null;
+    if (!souqiProofFile) return;
+    if (preview) { preview.src = URL.createObjectURL(souqiProofFile); preview.hidden = false; }
+    if (status) { status.hidden = false; status.classList.remove("error"); status.textContent = "الصورة جاهزة. اضغط «ارفع صورة التحويل»."; }
+  });
+  if (button) button.addEventListener("click", () => {
+    if (!souqiProofFile) { const input = $("paymentProofFile"); if (input) input.click(); return; }
+    souqiUploadProof();
+  });
+})();
+
 </script>
 </body>
 </html>

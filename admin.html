@@ -754,6 +754,18 @@ html[data-theme="dark"] .img-card-media{background:#12202a}
 html[data-theme="dark"] .img-card button.secondary,html[data-theme="dark"] .img-card button.edit{background:#12202a;color:#c8dbe2;border-color:var(--border)}
 html[data-theme="dark"] .img-card button.delete{background:#2a1a1c;color:#f19aa1;border-color:#5b2d31}
 html[data-theme="dark"] .img-ai label{color:var(--navy)}
+</style><style>
+/* ===== طابور تأكيد الدفع ===== */
+.pay-queue-card{border:1px solid var(--border);border-radius:15px;padding:13px;margin-bottom:12px;background:var(--white)}
+.pay-queue-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.pay-queue-title{font-size:14px;font-weight:900;color:var(--text)}
+.pay-queue-amount{font-size:16px;font-weight:900;color:var(--green)}
+.pay-queue-meta{font-size:12px;color:var(--muted);line-height:1.8}
+.pay-queue-proof{display:block;width:100%;max-width:300px;border-radius:12px;border:1px solid var(--border);margin:10px 0;cursor:zoom-in}
+.pay-queue-noproof{font-size:12px;color:var(--red);margin:8px 0}
+.pay-queue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pay-queue-actions button{flex:1;min-width:130px;margin:0}
+html[data-theme="dark"] .pay-queue-card{background:var(--white);border-color:var(--border)}
 </style></head>
 
 <body>
@@ -839,6 +851,7 @@ html[data-theme="dark"] .img-ai label{color:var(--navy)}
     <button class="active" data-page="dashboard">🏠 الرئيسية</button>
     <button data-page="products">📦 المنتجات</button>
     <button data-page="storeImages" id="storeImagesNav">🖼️ الصور</button>
+    <button data-page="payments" id="paymentsNav">💳 المدفوعات<span class="souqi-badge" id="paymentsBadge" hidden>0</span></button>
     <button data-page="inventory" id="inventoryNav">📊 المخزون</button>
     <button data-page="storeProfile" id="storeProfileNav">🌐 واجهة المتجر</button>
     <button data-page="markets" id="marketsNav">🏪 المتاجر</button>
@@ -1031,6 +1044,20 @@ html[data-theme="dark"] .img-ai label{color:var(--navy)}
         </select>
       </div>
       <div id="productList"></div>
+    </div>
+  </section>
+
+  <!-- المدفوعات -->
+  <section id="payments" class="page">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>طلبات بانتظار تأكيد الدفع</h3>
+          <p class="section-caption">الطلبات اللي العميل حوّل لها أورنج كاش وبعت صورة التحويل. راجع الصورة والمبلغ، وبعدها أكّد أو ارفض.</p>
+        </div>
+        <span class="count-label" id="paymentQueueCount">0 طلب</span>
+      </div>
+      <div id="paymentQueueList"></div>
     </div>
   </section>
 
@@ -1270,8 +1297,8 @@ html[data-theme="dark"] .img-ai label{color:var(--navy)}
       <label class="check-row"><input type="checkbox" id="payCash" checked> كاش عند الاستلام</label>
       <label class="check-row"><input type="checkbox" id="payInstapay"> انستاباي</label>
       <label>عنوان انستاباي<input id="payInstapayAddress" placeholder="مثال: souqi@instapay" dir="ltr"></label>
-      <label class="check-row"><input type="checkbox" id="payWallet"> محفظة إلكترونية (فودافون كاش)</label>
-      <label>رقم المحفظة<input id="payWalletNumber" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr"></label>
+      <label class="check-row"><input type="checkbox" id="payWallet"> أورنج كاش (تحويل على محفظة المتجر)</label>
+      <label>رقم محفظة أورنج كاش<input id="payWalletNumber" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr"></label>
       <label>الاسم على المحفظة<input id="payWalletName" placeholder="الاسم المسجل"></label>
       <button class="primary full" id="savePaymentSettingsBtn">حفظ طرق الدفع</button>
       <div id="paymentSettingsMessage" class="section-caption"></div>
@@ -1607,7 +1634,7 @@ async function checkSession(){
 
   $('marketsNav').style.display=isMasterAdmin?'inline-flex':'none';
   $('managerSubscriptionNav').style.display=isMasterAdmin?'none':'inline-flex';
-  document.querySelectorAll('nav button[data-page="offers"],nav button[data-page="storeSettings"],nav button[data-page="deliveryArea"],nav button[data-page="inventory"],nav button[data-page="storeProfile"],nav button[data-page="expenses"],nav button[data-page="integrations"],nav button[data-page="aiTools"],nav button[data-page="storeImages"]').forEach(b=>b.style.display=isMasterAdmin?'none':'inline-flex');
+  document.querySelectorAll('nav button[data-page="offers"],nav button[data-page="storeSettings"],nav button[data-page="deliveryArea"],nav button[data-page="inventory"],nav button[data-page="storeProfile"],nav button[data-page="expenses"],nav button[data-page="integrations"],nav button[data-page="aiTools"],nav button[data-page="storeImages"],nav button[data-page="payments"]').forEach(b=>b.style.display=isMasterAdmin?'none':'inline-flex');
   $('addMarketPanel').style.display=isMasterAdmin?'block':'none';
   $('requestSubscriptionBtn').style.display=isMasterAdmin?'none':'block';
 
@@ -1669,12 +1696,13 @@ async function loadAll(){
   }
 
   souqiStartOrderWatch();
+  if(!isMasterAdmin)loadPaymentQueue();
 }
 
 function openPage(page){
   if(page==='markets'&&!isMasterAdmin)return;
   if(page==='managerSubscription'&&isMasterAdmin)return;
-  if(['offers','storeSettings','deliveryArea','inventory','storeProfile','expenses','integrations','aiTools','storeImages'].includes(page)&&isMasterAdmin)return;
+  if(['offers','storeSettings','deliveryArea','inventory','storeProfile','expenses','integrations','aiTools','storeImages','payments'].includes(page)&&isMasterAdmin)return;
 
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -1689,6 +1717,7 @@ function openPage(page){
   if(page==='dashboard')showDashboard();
   if(page==='products')showProducts();
   if(page==='storeImages')showStoreImages();
+  if(page==='payments')loadPaymentQueue();
   if(page==='orders')showOrders();
   if(page==='customerContacts')loadCustomerContacts();
   if(page==='delivery')showDeliveryOrders();
@@ -2646,7 +2675,7 @@ function showOrders(){
 
   const search=$('orderSearch').value.trim();
   const statusFilter=$('orderStatusFilter')?.value||'';
-  const orders=allOrders.filter(o=>matchesOrder(o,search)&&(!statusFilter||String(o.status||'')===statusFilter));
+  const orders=allOrders.filter(o=>o.payment_status!=='pending_confirmation'&&matchesOrder(o,search)&&(!statusFilter||String(o.status||'')===statusFilter));
 
   if(!orders.length){
     addText(list,'div',search?'لا توجد طلبات مطابقة للبحث.':'لا توجد طلبات حتى الآن.').className='empty';
@@ -4131,6 +4160,114 @@ function showStoreImages(){
   if(aiBtn)aiBtn.addEventListener('click',generateStoreImage);
   if(refresh)refresh.addEventListener('click',()=>{storeImageObjects=[];loadStoreImages();});
 })();
+
+/* ===== طابور تأكيد الدفع (أورنج كاش) ===== */
+let paymentQueueOrders = [];
+
+function updatePaymentsBadge(count) {
+  const badge = $("paymentsBadge");
+  if (!badge) return;
+  const n = Number(count) || 0;
+  badge.textContent = n.toLocaleString("ar-EG");
+  badge.hidden = n === 0;
+}
+
+async function loadPaymentQueue() {
+  const list = $("paymentQueueList");
+  if (!list) return;
+  if (!paymentQueueOrders.length) list.innerHTML = '<div class="empty">جاري تحميل طلبات الدفع...</div>';
+  try {
+    let query = db.from("orders")
+      .select("*")
+      .eq("payment_status", "pending_confirmation")
+      .order("created_at", { ascending: true })
+      .limit(50);
+    if (!isMasterAdmin) query = query.eq("supermarket_id", managerMarketId);
+    const { data, error } = await query;
+    if (error) throw error;
+    paymentQueueOrders = data || [];
+  } catch (error) {
+    console.error("payment queue load failed:", error);
+    paymentQueueOrders = [];
+    if (list) list.innerHTML = "";
+    souqiToast("تعذر تحميل طلبات الدفع: " + (error.message || "خطأ غير معروف"), "error");
+  }
+  updatePaymentsBadge(paymentQueueOrders.length);
+  renderPaymentQueue();
+}
+
+function renderPaymentQueue() {
+  const list = $("paymentQueueList");
+  const count = $("paymentQueueCount");
+  if (!list) return;
+  list.replaceChildren();
+  if (count) count.textContent = paymentQueueOrders.length.toLocaleString("ar-EG") + " طلب";
+  if (!paymentQueueOrders.length) {
+    addText(list, "div", "مفيش طلبات بانتظار تأكيد الدفع. كل حاجة متأكدة ✓").className = "empty";
+    return;
+  }
+  paymentQueueOrders.forEach(order => {
+    const card = document.createElement("div");
+    card.className = "pay-queue-card";
+
+    const head = document.createElement("div");
+    head.className = "pay-queue-head";
+    const info = document.createElement("div");
+    addText(info, "div", "طلب رقم " + order.id + " • " + (order.customer_name || "عميل")).className = "pay-queue-title";
+    addText(info, "div", "📱 أورنج كاش" + (order.payment_reference ? " • رقم العملية: " + order.payment_reference : "") + " • " + new Date(order.created_at).toLocaleString("ar-EG")).className = "pay-queue-meta";
+    addText(info, "div", "📞 " + (order.phone || "-") + (order.delivery_requested ? " • توصيل للعنوان" : "")).className = "pay-queue-meta";
+    const amount = addText(head, "div", money(order.total) + " جنيه");
+    amount.className = "pay-queue-amount";
+    head.prepend(info);
+    card.appendChild(head);
+
+    if (order.payment_proof_path) {
+      const img = document.createElement("img");
+      img.className = "pay-queue-proof";
+      img.alt = "صورة التحويل للطلب " + order.id;
+      img.loading = "lazy";
+      img.addEventListener("click", () => window.open(img.src, "_blank"));
+      card.appendChild(img);
+      db.storage.from("souqi-payment-proofs").createSignedUrl(order.payment_proof_path, 3600).then(result => {
+        if (result.data && result.data.signedUrl) img.src = result.data.signedUrl;
+        else if (img.parentNode) {
+          const note = addText(card, "div", "تعذر عرض صورة التحويل.");
+          note.className = "pay-queue-noproof";
+          img.remove();
+        }
+      }).catch(() => {});
+    } else {
+      addText(card, "div", "مفيش صورة تحويل مرفوعة للطلب ده.").className = "pay-queue-noproof";
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "pay-queue-actions";
+    button(actions, "✅ تأكيد الدفع", "primary", () => confirmPayment(order.id));
+    button(actions, "❌ رفض", "delete", () => rejectPayment(order.id));
+    card.appendChild(actions);
+    list.appendChild(card);
+  });
+}
+
+async function confirmPayment(id) {
+  if (!confirm("تأكيد استلام مبلغ الطلب رقم " + id + "؟ الطلب هيرجع لمسار التجهيز العادي كطلب مدفوع.")) return;
+  const { error } = await db.rpc("admin_confirm_order_payment", { p_order_id: id });
+  if (error) return souqiToast("تعذر تأكيد الدفع: " + error.message, "error");
+  souqiToast("تم تأكيد الدفع للطلب " + id);
+  await refreshOrders(true);
+  await loadPaymentQueue();
+}
+
+async function rejectPayment(id) {
+  const reason = prompt("اكتب سبب الرفض اللي العميل هيشوفه:", "صورة التحويل مش واضحة");
+  if (reason === null) return;
+  if (reason.trim().length < 3) return souqiToast("اكتب سبب واضح للعميل", "error");
+  const { error } = await db.rpc("admin_reject_order_payment", { p_order_id: id, p_reason: reason.trim() });
+  if (error) return souqiToast("تعذر رفض الدفع: " + error.message, "error");
+  souqiToast("تم رفض الدفع، والسبب وصل للعميل");
+  await refreshOrders(true);
+  await loadPaymentQueue();
+}
 
 </script>
 
