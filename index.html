@@ -1535,7 +1535,7 @@ async function sendOrder() {
       const referenceField = $("paymentReference");
       await supabase.rpc("souqi_set_order_payment", {
         p_tracking_code: trackingCode,
-        p_method: souqiPayMethod,
+        p_method: String(souqiPayMethod).startsWith("wallet:") ? "wallet" : souqiPayMethod,
         p_reference: referenceField && referenceField.value.trim() ? referenceField.value.trim() : null
       });
     } catch (paymentError) {}
@@ -1932,20 +1932,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* ===== Souqi payment methods ===== */
 let souqiPayOptionsCache = {};
+let souqiWalletsCache = {};
 let souqiPayMethod = "cash";
+let souqiWalletProvider = "";
+
+function souqiWalletKey(provider) {
+  return "wallet:" + provider;
+}
+
+function souqiWalletsFor(marketId) {
+  const list = souqiWalletsCache[marketId];
+  return Array.isArray(list) ? list : [];
+}
+
+function souqiSelectedWallet(options) {
+  if (!String(souqiPayMethod).startsWith("wallet:")) return null;
+  const provider = String(souqiPayMethod).slice("wallet:".length);
+  return souqiWalletsFor(options && options.marketId).find(wallet => wallet.provider === provider) || null;
+}
 
 function souqiUpdatePaymentInfo(options) {
   const info = $("paymentTransferInfo");
   const ref = $("paymentReference");
   if (!info || !ref) return;
-  if (souqiPayMethod === "instapay" && options && options.instapay_address) {
+  const marketId = options && options.marketId;
+  if (souqiPayMethod === "instapay" && options && options.accepts_instapay) {
     info.hidden = false;
     ref.hidden = false;
     info.textContent = "حوّل على انستاباي: " + options.instapay_address + " — وبعد التحويل اكتب رقم العملية تحت، والمتجر يأكد الاستلام.";
-  } else if (souqiPayMethod === "wallet" && options && options.wallet_number) {
-    info.hidden = false;
-    ref.hidden = false;
-    info.textContent = "حوّل على أورنج كاش: " + options.wallet_number + (options.wallet_name ? " (" + options.wallet_name + ")" : "") + " — وبعد التحويل ارفع صورة التحويل في متابعة الطلب، والمتجر يأكد الدفع.";
+  } else if (String(souqiPayMethod).startsWith("wallet:")) {
+    const wallet = souqiSelectedWallet(options);
+    if (wallet) {
+      souqiWalletProvider = wallet.provider;
+      info.hidden = false;
+      ref.hidden = false;
+      info.textContent = "حوّل على " + (wallet.label || wallet.provider) + ": " + wallet.number + (wallet.holder_name ? " (" + wallet.holder_name + ")" : "") + " — وبعد التحويل ارفع صورة التحويل في متابعة الطلب، والمتجر يأكد الدفع.";
+    } else {
+      info.hidden = true;
+      ref.hidden = true;
+    }
   } else {
     info.hidden = true;
     ref.hidden = true;
@@ -1958,10 +1983,12 @@ function souqiRenderPaymentOptions(options) {
   if (!box) return;
   box.replaceChildren();
 
+  const marketId = options && options.marketId;
+  const wallets = souqiWalletsFor(marketId);
   const list = [];
   if (!options || options.accepts_cash !== false) list.push({ key: "cash", label: "💵 كاش عند الاستلام" });
-  if (options && options.accepts_instapay) list.push({ key: "instapay", label: "🏦 انستاباي" });
-  if (options && options.accepts_wallet) list.push({ key: "wallet", label: "🟠 أورنج كاش" });
+  if (options && options.accepts_instapay && options.instapay_address) list.push({ key: "instapay", label: "🏦 انستاباي" });
+  wallets.forEach(wallet => list.push({ key: souqiWalletKey(wallet.provider), label: "📱 " + (wallet.label || wallet.provider) }));
   if (!list.some(option => option.key === souqiPayMethod)) souqiPayMethod = "cash";
 
   list.forEach(option => {
@@ -2014,9 +2041,18 @@ async function loadPaymentOptions() {
       souqiPayOptionsCache[marketId] = null;
     }
   }
+  if (souqiWalletsCache[marketId] === undefined) {
+    try {
+      const wallets = await supabase.rpc("souqi_store_wallets_for", { p_supermarket_id: Number(marketId) });
+      souqiWalletsCache[marketId] = wallets.error || !Array.isArray(wallets.data) ? [] : wallets.data;
+    } catch (error) {
+      souqiWalletsCache[marketId] = [];
+    }
+  }
   const options = souqiPayOptionsCache[marketId];
-  souqiRenderPaymentOptions(options);
-  return options;
+  const payload = Object.assign({ marketId }, options || {});
+  souqiRenderPaymentOptions(payload);
+  return payload;
 }
 
 /* ===== Souqi reorder ===== */
@@ -2255,12 +2291,31 @@ function souqiProofOpen(trackingCode, info) {
   const preview = $("paymentProofPreview");
   if (!box || !text) return;
   souqiProofTracking = trackingCode;
+  const wallets = Array.isArray(info.wallets) ? info.wallets : [];
   const lines = [];
-  lines.push("حوّل مبلغ " + Number(info.total || 0).toLocaleString("en-US") + " جنيه على محفظة أورنج كاش:");
-  lines.push("📱 " + (info.wallet_number || "رقم المحفظة لم يُضف بعد") + (info.wallet_name ? " (" + info.wallet_name + ")" : ""));
+  lines.push("حوّل مبلغ " + Number(info.total || 0).toLocaleString("en-US") + " جنيه على " + (wallets.length === 1 ? (wallets[0].label || wallets[0].provider) : "أحد محافظ المتجر") + ":");
+  wallets.forEach(wallet => {
+    lines.push("📱 " + (wallet.label || wallet.provider) + ": " + (wallet.number || "-") + (wallet.holder_name ? " (" + wallet.holder_name + ")" : ""));
+  });
+  if (!wallets.length) lines.push("📱 المتجر لسه مضافش رقم محفظة. كلّم المتجر.");
   lines.push("بعد التحويل، صوّر إيصال التحويل وارفعه هنا. المتجر يراجع الصورة ويأكد الدفع.");
   if (info.rejected) lines.push("سبب رفض الصورة السابقة: " + info.rejected);
   text.textContent = lines.join("\n");
+  const oldPicker = document.getElementById("paymentProofWallet");
+  if (oldPicker) oldPicker.remove();
+  if (wallets.length > 1) {
+    const picker = document.createElement("select");
+    picker.id = "paymentProofWallet";
+    picker.setAttribute("aria-label", "حوّلت على أي محفظة؟");
+    wallets.forEach(wallet => {
+      const option = document.createElement("option");
+      option.value = wallet.provider;
+      option.textContent = (wallet.label || wallet.provider) + " — " + wallet.number;
+      if (info.provider && info.provider === wallet.provider) option.selected = true;
+      picker.appendChild(option);
+    });
+    text.insertAdjacentElement("afterend", picker);
+  }
   box.hidden = false;
   if (status) { status.hidden = true; status.textContent = ""; status.classList.remove("error"); }
   if (preview) { preview.hidden = true; preview.removeAttribute("src"); }
@@ -2313,10 +2368,13 @@ async function souqiUploadProof() {
     const upload = await supabase.storage.from(SOUQI_PROOF_BUCKET).upload(path, file, { contentType: "image/jpeg", upsert: false });
     if (upload.error) throw upload.error;
     const referenceField = $("paymentReference");
+    const walletPicker = document.getElementById("paymentProofWallet");
+    const provider = walletPicker ? walletPicker.value : (souqiWalletProvider || null);
     const result = await supabase.rpc("souqi_set_order_payment_proof", {
       p_tracking_code: souqiProofTracking,
       p_path: path,
-      p_reference: referenceField && referenceField.value.trim() ? referenceField.value.trim() : null
+      p_reference: referenceField && referenceField.value.trim() ? referenceField.value.trim() : null,
+      p_wallet_provider: provider
     });
     if (result.error) throw result.error;
     if (status) { status.hidden = false; status.classList.remove("error"); status.textContent = "تم رفع صورة التحويل ✓ المتجر هيراجعها ويأكد الدفع."; }
@@ -2345,7 +2403,10 @@ async function souqiRenderPaymentStatus(box, code) {
     };
     const line = document.createElement("div");
     line.className = "pay-line" + (payment.payment_status === "paid" ? " paid" : "");
-    line.textContent = "💳 الدفع: " + (labels[payment.payment_method] || "غير محدد") + " • " + (states[payment.payment_status] || payment.payment_status || "");
+    const wallets = Array.isArray(payment.wallets) ? payment.wallets : [];
+    const chosen = wallets.find(wallet => wallet.provider === payment.wallet_provider);
+    const methodLabel = payment.payment_method === "wallet" && chosen ? (chosen.label || chosen.provider) : (labels[payment.payment_method] || "غير محدد");
+    line.textContent = "💳 الدفع: " + methodLabel + " • " + (states[payment.payment_status] || payment.payment_status || "");
     box.appendChild(line);
     if (payment.payment_method === "wallet") {
       if (payment.payment_status === "rejected" && payment.payment_rejected_reason) {
@@ -2357,8 +2418,8 @@ async function souqiRenderPaymentStatus(box, code) {
       if (payment.payment_status === "paid") souqiProofClose();
       else souqiProofOpen(code, {
         total: payment.total,
-        wallet_number: payment.wallet_number,
-        wallet_name: payment.wallet_name,
+        wallets: wallets,
+        provider: payment.wallet_provider || "",
         rejected: payment.payment_rejected_reason || ""
       });
     } else {

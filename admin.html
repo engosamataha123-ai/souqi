@@ -766,6 +766,33 @@ html[data-theme="dark"] .img-ai label{color:var(--navy)}
 .pay-queue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .pay-queue-actions button{flex:1;min-width:130px;margin:0}
 html[data-theme="dark"] .pay-queue-card{background:var(--white);border-color:var(--border)}
+</style><style>
+/* ===== المدفوعات: محافظ وتحويلات ===== */
+.wallet-row{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--white)}
+.wallet-row.on{border-color:var(--green)}
+.wallet-row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.wallet-name{font-size:13px;font-weight:900;color:var(--text)}
+.wallet-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--muted)}
+.wallet-row input[type=text],.wallet-row input[type=tel]{margin:0 0 8px}
+.wallet-row .wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wallet-totals{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.wallet-total{background:#f2f7f5;border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:12px;font-weight:800;color:#31584b}
+.wallet-total b{display:block;font-size:14px;color:var(--green);margin-top:2px}
+.pay-queue-card{border:1px solid var(--border);border-radius:15px;padding:13px;margin-bottom:12px;background:var(--white)}
+.pay-queue-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.pay-queue-title{font-size:14px;font-weight:900;color:var(--text)}
+.pay-queue-amount{font-size:16px;font-weight:900;color:var(--green)}
+.pay-queue-meta{font-size:12px;color:var(--muted);line-height:1.8}
+.pay-queue-proof{display:block;width:100%;max-width:300px;border-radius:12px;border:1px solid var(--border);margin:10px 0;cursor:zoom-in}
+.pay-queue-noproof{font-size:12px;color:var(--red);margin:8px 0}
+.pay-queue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pay-queue-actions button{flex:1;min-width:130px;margin:0}
+.pay-chip{display:inline-block;border-radius:20px;padding:2px 9px;font-size:10px;font-weight:900;margin-inline-start:6px}
+.pay-chip.pending{background:#fff4e2;color:#9a6b14}
+.pay-chip.paid{background:#e7f8ef;color:#128c5a}
+.pay-chip.rejected{background:#fdf0f1;color:#b3373f}
+html[data-theme="dark"] .wallet-row,html[data-theme="dark"] .pay-queue-card{background:var(--white);border-color:var(--border)}
+html[data-theme="dark"] .wallet-total{background:#12202a;color:#c8dbe2}
 </style></head>
 
 <body>
@@ -1052,11 +1079,31 @@ html[data-theme="dark"] .pay-queue-card{background:var(--white);border-color:var
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3>طلبات بانتظار تأكيد الدفع</h3>
-          <p class="section-caption">الطلبات اللي العميل حوّل لها أورنج كاش وبعت صورة التحويل. راجع الصورة والمبلغ، وبعدها أكّد أو ارفض.</p>
+          <h3>محافظ المتجر</h3>
+          <p class="section-caption">أضف رقم المحفظة والاسم المسجل عليها، وفعّل اللي تحب العميل يحوّل عليه. تقدر تفعّل أكتر من محفظة، والعميل يشوف المفعّل بس.</p>
         </div>
-        <span class="count-label" id="paymentQueueCount">0 طلب</span>
+        <span class="section-icon">📱</span>
       </div>
+      <div id="walletSettingsList"></div>
+      <button class="primary full" id="saveWalletsBtn" type="button">حفظ المحافظ</button>
+      <div id="walletSettingsMessage" class="section-caption"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>تحويلات المحافظ</h3>
+          <p class="section-caption">كل تحويل وصل على محافظ متجرك وحالته. راجع الصورة والمبلغ، وبعدها أكّد أو ارفض.</p>
+        </div>
+        <span class="count-label" id="paymentQueueCount">0 تحويل</span>
+      </div>
+      <div class="img-filters" id="paymentFilters">
+        <button class="img-chip active" data-pay-filter="pending" type="button">بانتظار <span class="img-chip-badge" id="payCountPending">0</span></button>
+        <button class="img-chip" data-pay-filter="paid" type="button">مؤكد <span class="img-chip-badge" id="payCountPaid">0</span></button>
+        <button class="img-chip" data-pay-filter="rejected" type="button">مرفوض <span class="img-chip-badge" id="payCountRejected">0</span></button>
+        <button class="img-chip" data-pay-filter="all" type="button">الكل <span class="img-chip-badge" id="payCountAll">0</span></button>
+      </div>
+      <div id="walletTotals" class="wallet-totals"></div>
       <div id="paymentQueueList"></div>
     </div>
   </section>
@@ -1297,10 +1344,7 @@ html[data-theme="dark"] .pay-queue-card{background:var(--white);border-color:var
       <label class="check-row"><input type="checkbox" id="payCash" checked> كاش عند الاستلام</label>
       <label class="check-row"><input type="checkbox" id="payInstapay"> انستاباي</label>
       <label>عنوان انستاباي<input id="payInstapayAddress" placeholder="مثال: souqi@instapay" dir="ltr"></label>
-      <label class="check-row"><input type="checkbox" id="payWallet"> أورنج كاش (تحويل على محفظة المتجر)</label>
-      <label>رقم محفظة أورنج كاش<input id="payWalletNumber" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr"></label>
-      <label>الاسم على المحفظة<input id="payWalletName" placeholder="الاسم المسجل"></label>
-      <button class="primary full" id="savePaymentSettingsBtn">حفظ طرق الدفع</button>
+                        <button class="primary full" id="savePaymentSettingsBtn">حفظ طرق الدفع</button>
       <div id="paymentSettingsMessage" class="section-caption"></div>
     </div>
   </section>
@@ -1717,7 +1761,7 @@ function openPage(page){
   if(page==='dashboard')showDashboard();
   if(page==='products')showProducts();
   if(page==='storeImages')showStoreImages();
-  if(page==='payments')loadPaymentQueue();
+  if(page==='payments'){loadWallets();loadPaymentQueue();}
   if(page==='orders')showOrders();
   if(page==='customerContacts')loadCustomerContacts();
   if(page==='delivery')showDeliveryOrders();
@@ -2768,9 +2812,6 @@ async function loadPaymentSettings(){
   $('payCash').checked=data?data.accepts_cash!==false:true;
   $('payInstapay').checked=Boolean(data&&data.accepts_instapay);
   $('payInstapayAddress').value=(data&&data.instapay_address)||'';
-  $('payWallet').checked=Boolean(data&&data.accepts_wallet);
-  $('payWalletNumber').value=(data&&data.wallet_number)||'';
-  $('payWalletName').value=(data&&data.wallet_name)||'';
   managerPageMessage('paymentSettingsMessage',data?'طرق الدفع محفوظة.':'لسه ما حددتش طرق الدفع.');
 }
 
@@ -2781,22 +2822,15 @@ async function savePaymentSettings(){
     supermarket_id:marketId,
     accepts_cash:$('payCash').checked,
     accepts_instapay:$('payInstapay').checked,
-    accepts_wallet:$('payWallet').checked,
     instapay_address:$('payInstapayAddress').value.trim()||null,
-    wallet_number:$('payWalletNumber').value.trim()||null,
-    wallet_name:$('payWalletName').value.trim()||null,
     updated_at:new Date().toISOString()
   };
-  if(!payload.accepts_cash&&!payload.accepts_instapay&&!payload.accepts_wallet){
+  if(!payload.accepts_cash&&!payload.accepts_instapay){
     managerPageMessage('paymentSettingsMessage','لازم تقبل طريقة دفع واحدة على الأقل.',true);
     return;
   }
   if(payload.accepts_instapay&&!payload.instapay_address){
     managerPageMessage('paymentSettingsMessage','اكتب عنوان انستاباي عشان العميل يحوّل عليه.',true);
-    return;
-  }
-  if(payload.accepts_wallet&&!payload.wallet_number){
-    managerPageMessage('paymentSettingsMessage','اكتب رقم المحفظة عشان العميل يحوّل عليه.',true);
     return;
   }
   const {error}=await db.from('souqi_store_payment_settings').upsert(payload,{onConflict:'supermarket_id'});
@@ -4161,8 +4195,129 @@ function showStoreImages(){
   if(refresh)refresh.addEventListener('click',()=>{storeImageObjects=[];loadStoreImages();});
 })();
 
-/* ===== طابور تأكيد الدفع (أورنج كاش) ===== */
-let paymentQueueOrders = [];
+/* ===== المدفوعات: محافظ المتجر + تحويلات ===== */
+let storeWallets = [];
+let walletTransfers = [];
+let paymentFilter = "pending";
+
+const PAYMENT_STATUS_LABELS = {
+  pending_confirmation: "بانتظار",
+  paid: "مؤكد",
+  rejected: "مرفوض"
+};
+
+function walletProviderLabel(provider) {
+  const row = storeWallets.find(w => w.provider === provider);
+  return (row && (row.label || row.provider)) || provider || "محفظة";
+}
+
+async function loadWallets() {
+  const list = $("walletSettingsList");
+  if (!list) return;
+  if (!managerMarketId) return;
+  const { data, error } = await db.from("souqi_store_wallets")
+    .select("*")
+    .eq("supermarket_id", managerMarketId)
+    .order("id");
+  if (error) {
+    list.innerHTML = "";
+    souqiToast("تعذر تحميل المحافظ: " + error.message, "error");
+    return;
+  }
+  storeWallets = data || [];
+  renderWalletSettings();
+}
+
+function renderWalletSettings() {
+  const list = $("walletSettingsList");
+  if (!list) return;
+  list.replaceChildren();
+  if (!storeWallets.length) {
+    addText(list, "div", "مفيش محافظ متاحة للمتجر ده.").className = "empty";
+    return;
+  }
+  storeWallets.forEach(wallet => {
+    const row = document.createElement("div");
+    row.className = "wallet-row" + (wallet.enabled ? " on" : "");
+    row.dataset.provider = wallet.provider;
+
+    const head = document.createElement("div");
+    head.className = "wallet-row-head";
+    addText(head, "div", wallet.label || wallet.provider).className = "wallet-name";
+    const toggle = document.createElement("label");
+    toggle.className = "wallet-toggle";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = Boolean(wallet.enabled);
+    check.dataset.walletEnabled = "1";
+    check.addEventListener("change", () => row.classList.toggle("on", check.checked));
+    toggle.append(check, document.createTextNode("مفعّلة"));
+    head.appendChild(toggle);
+    row.appendChild(head);
+
+    const grid = document.createElement("div");
+    grid.className = "wallet-grid";
+    const numberInput = document.createElement("input");
+    numberInput.type = "tel";
+    numberInput.inputMode = "tel";
+    numberInput.dir = "ltr";
+    numberInput.placeholder = "رقم المحفظة 01xxxxxxxxx";
+    numberInput.value = wallet.number || "";
+    numberInput.dataset.walletNumber = "1";
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.placeholder = "الاسم المسجل على المحفظة";
+    nameInput.value = wallet.holder_name || "";
+    nameInput.dataset.walletName = "1";
+    grid.append(numberInput, nameInput);
+    row.appendChild(grid);
+    list.appendChild(row);
+  });
+}
+
+async function saveWallets() {
+  const list = $("walletSettingsList");
+  const message = $("walletSettingsMessage");
+  if (!list || !managerMarketId) return;
+  const rows = Array.from(list.querySelectorAll(".wallet-row"));
+  const button = $("saveWalletsBtn");
+  if (button) button.disabled = true;
+  try {
+    for (const row of rows) {
+      const provider = row.dataset.provider;
+      const enabled = row.querySelector("[data-wallet-enabled]").checked;
+      const number = row.querySelector("[data-wallet-number]").value.trim();
+      const holder = row.querySelector("[data-wallet-name]").value.trim();
+      if (enabled && number.length < 8) throw new Error("رقم محفظة " + walletProviderLabel(provider) + " ناقص.");
+      const { error } = await db.from("souqi_store_wallets").upsert({
+        supermarket_id: managerMarketId,
+        provider,
+        number: number || null,
+        holder_name: holder || null,
+        enabled: enabled && number.length >= 8,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "supermarket_id,provider" });
+      if (error) throw error;
+    }
+    if (message) message.textContent = "تم حفظ المحافظ. العميل هيشوف المفعّل بس.";
+    souqiToast("تم حفظ المحافظ");
+    await loadWallets();
+    await loadPaymentQueue();
+  } catch (error) {
+    if (message) message.textContent = "تعذر الحفظ: " + (error.message || "خطأ غير معروف");
+    souqiToast("تعذر حفظ المحافظ: " + (error.message || ""), "error");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function setPaymentFilter(filter) {
+  paymentFilter = filter;
+  document.querySelectorAll("#paymentFilters .img-chip").forEach(chip => {
+    chip.classList.toggle("active", chip.dataset.payFilter === filter);
+  });
+  renderPaymentQueue();
+}
 
 function updatePaymentsBadge(count) {
   const badge = $("paymentsBadge");
@@ -4175,25 +4330,66 @@ function updatePaymentsBadge(count) {
 async function loadPaymentQueue() {
   const list = $("paymentQueueList");
   if (!list) return;
-  if (!paymentQueueOrders.length) list.innerHTML = '<div class="empty">جاري تحميل طلبات الدفع...</div>';
+  if (!managerMarketId) return;
+  if (!walletTransfers.length) list.innerHTML = '<div class="empty">جاري تحميل التحويلات...</div>';
   try {
-    let query = db.from("orders")
+    const { data, error } = await db.from("orders")
       .select("*")
-      .eq("payment_status", "pending_confirmation")
-      .order("created_at", { ascending: true })
-      .limit(50);
-    if (!isMasterAdmin) query = query.eq("supermarket_id", managerMarketId);
-    const { data, error } = await query;
+      .eq("payment_method", "wallet")
+      .eq("supermarket_id", managerMarketId)
+      .order("created_at", { ascending: false })
+      .limit(100);
     if (error) throw error;
-    paymentQueueOrders = data || [];
+    walletTransfers = data || [];
   } catch (error) {
-    console.error("payment queue load failed:", error);
-    paymentQueueOrders = [];
-    if (list) list.innerHTML = "";
-    souqiToast("تعذر تحميل طلبات الدفع: " + (error.message || "خطأ غير معروف"), "error");
+    walletTransfers = [];
+    list.innerHTML = "";
+    souqiToast("تعذر تحميل التحويلات: " + (error.message || ""), "error");
   }
-  updatePaymentsBadge(paymentQueueOrders.length);
+  const pending = walletTransfers.filter(o => o.payment_status === "pending_confirmation");
+  updatePaymentsBadge(pending.length);
+  renderWalletTotals();
   renderPaymentQueue();
+}
+
+function renderWalletTotals() {
+  const box = $("walletTotals");
+  if (!box) return;
+  box.replaceChildren();
+  const sum = rows => rows.reduce((total, order) => total + Number(order.total || 0), 0);
+  const money2 = value => Number(value || 0).toLocaleString("ar-EG", { maximumFractionDigits: 2 });
+  const confirmed = walletTransfers.filter(o => o.payment_status === "paid");
+  const pending = walletTransfers.filter(o => o.payment_status === "pending_confirmation");
+  const rejected = walletTransfers.filter(o => o.payment_status === "rejected");
+  const chips = [
+    ["إجمالي المؤكد", money2(sum(confirmed)) + " ج"],
+    ["بانتظار التأكيد", money2(sum(pending)) + " ج"],
+    ["مرفوض", money2(sum(rejected)) + " ج"]
+  ];
+  chips.forEach(([label, value]) => {
+    const chip = document.createElement("div");
+    chip.className = "wallet-total";
+    chip.textContent = label;
+    const strong = document.createElement("b");
+    strong.textContent = value;
+    chip.appendChild(strong);
+    box.appendChild(chip);
+  });
+  storeWallets.forEach(wallet => {
+    const rows = confirmed.filter(o => (o.payment_wallet_provider || "") === wallet.provider);
+    if (!rows.length) return;
+    const chip = document.createElement("div");
+    chip.className = "wallet-total";
+    chip.textContent = (wallet.label || wallet.provider) + " (مؤكد)";
+    const strong = document.createElement("b");
+    strong.textContent = money2(sum(rows)) + " ج";
+    chip.appendChild(strong);
+    box.appendChild(chip);
+  });
+  if ($("payCountPending")) $("payCountPending").textContent = pending.length.toLocaleString("ar-EG");
+  if ($("payCountPaid")) $("payCountPaid").textContent = confirmed.length.toLocaleString("ar-EG");
+  if ($("payCountRejected")) $("payCountRejected").textContent = rejected.length.toLocaleString("ar-EG");
+  if ($("payCountAll")) $("payCountAll").textContent = walletTransfers.length.toLocaleString("ar-EG");
 }
 
 function renderPaymentQueue() {
@@ -4201,21 +4397,36 @@ function renderPaymentQueue() {
   const count = $("paymentQueueCount");
   if (!list) return;
   list.replaceChildren();
-  if (count) count.textContent = paymentQueueOrders.length.toLocaleString("ar-EG") + " طلب";
-  if (!paymentQueueOrders.length) {
-    addText(list, "div", "مفيش طلبات بانتظار تأكيد الدفع. كل حاجة متأكدة ✓").className = "empty";
+  const rows = walletTransfers.filter(order => {
+    if (paymentFilter === "pending") return order.payment_status === "pending_confirmation";
+    if (paymentFilter === "paid") return order.payment_status === "paid";
+    if (paymentFilter === "rejected") return order.payment_status === "rejected";
+    return true;
+  });
+  if (count) count.textContent = rows.length.toLocaleString("ar-EG") + " تحويل";
+  if (!rows.length) {
+    const message = paymentFilter === "pending" ? "مفيش تحويلات بانتظار التأكيد. كل حاجة متأكدة ✓" : "مفيش تحويلات في القسم ده.";
+    addText(list, "div", message).className = "empty";
     return;
   }
-  paymentQueueOrders.forEach(order => {
+  rows.forEach(order => {
     const card = document.createElement("div");
     card.className = "pay-queue-card";
 
     const head = document.createElement("div");
     head.className = "pay-queue-head";
     const info = document.createElement("div");
-    addText(info, "div", "طلب رقم " + order.id + " • " + (order.customer_name || "عميل")).className = "pay-queue-title";
-    addText(info, "div", "📱 أورنج كاش" + (order.payment_reference ? " • رقم العملية: " + order.payment_reference : "") + " • " + new Date(order.created_at).toLocaleString("ar-EG")).className = "pay-queue-meta";
-    addText(info, "div", "📞 " + (order.phone || "-") + (order.delivery_requested ? " • توصيل للعنوان" : "")).className = "pay-queue-meta";
+    const title = addText(info, "div", "طلب رقم " + order.id + " • " + (order.customer_name || "عميل"));
+    title.className = "pay-queue-title";
+    const chip = document.createElement("span");
+    chip.className = "pay-chip " + (order.payment_status === "paid" ? "paid" : order.payment_status === "rejected" ? "rejected" : "pending");
+    chip.textContent = PAYMENT_STATUS_LABELS[order.payment_status] || order.payment_status || "";
+    title.appendChild(chip);
+    addText(info, "div", "📱 " + walletProviderLabel(order.payment_wallet_provider) + " • " + new Date(order.created_at).toLocaleString("ar-EG")).className = "pay-queue-meta";
+    addText(info, "div", "📞 " + (order.phone || "-") + (order.payment_reference ? " • رقم العملية: " + order.payment_reference : "")).className = "pay-queue-meta";
+    if (order.payment_status === "rejected" && order.payment_rejected_reason) {
+      addText(info, "div", "سبب الرفض: " + order.payment_rejected_reason).className = "pay-queue-meta";
+    }
     const amount = addText(head, "div", money(order.total) + " جنيه");
     amount.className = "pay-queue-amount";
     head.prepend(info);
@@ -4240,11 +4451,13 @@ function renderPaymentQueue() {
       addText(card, "div", "مفيش صورة تحويل مرفوعة للطلب ده.").className = "pay-queue-noproof";
     }
 
-    const actions = document.createElement("div");
-    actions.className = "pay-queue-actions";
-    button(actions, "✅ تأكيد الدفع", "primary", () => confirmPayment(order.id));
-    button(actions, "❌ رفض", "delete", () => rejectPayment(order.id));
-    card.appendChild(actions);
+    if (order.payment_status === "pending_confirmation") {
+      const actions = document.createElement("div");
+      actions.className = "pay-queue-actions";
+      button(actions, "✅ تأكيد الدفع", "primary", () => confirmPayment(order.id));
+      button(actions, "❌ رفض", "delete", () => rejectPayment(order.id));
+      card.appendChild(actions);
+    }
     list.appendChild(card);
   });
 }
@@ -4268,6 +4481,14 @@ async function rejectPayment(id) {
   await refreshOrders(true);
   await loadPaymentQueue();
 }
+
+(function initPaymentsSection() {
+  const save = $("saveWalletsBtn");
+  if (save) save.addEventListener("click", saveWallets);
+  document.querySelectorAll("#paymentFilters .img-chip").forEach(chip => {
+    chip.addEventListener("click", () => setPaymentFilter(chip.dataset.payFilter || "pending"));
+  });
+})();
 
 </script>
 
