@@ -701,7 +701,60 @@ html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.12)}
 .souqi-push-text small{display:block;font-size:12px;line-height:1.7;color:var(--muted)}
 .souqi-push-card button{flex:none;white-space:nowrap;padding:11px 16px;border-radius:11px}
 html[data-theme="dark"] .souqi-push-card{background:var(--white);border-color:var(--border);color:var(--text)}
-</style><style>html,body{overflow-x:hidden}</style></head>
+</style><style>html,body{overflow-x:hidden}</style><style>
+/* ===== صور المتجر ===== */
+.img-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.img-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--white);color:var(--muted);border-radius:20px;padding:8px 13px;font-size:12px;font-weight:800;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.img-chip:hover{border-color:var(--green)}
+.img-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+.img-chip-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#eef3f6;color:#567080;font-size:11px;font-weight:900;line-height:1}
+.img-chip.active .img-chip-badge{background:rgba(255,255,255,.24);color:#fff}
+.img-drop{border:1.5px dashed #cddbe3;border-radius:16px;background:#f8fbfc;padding:18px 14px;text-align:center;margin-top:12px;transition:border-color .18s ease,background .18s ease}
+.img-drop.dragging{border-color:var(--green);background:#eefaf6}
+.img-drop-icon{font-size:26px;line-height:1;margin-bottom:6px}
+.img-drop strong{display:block;font-size:14px;color:var(--text);margin-bottom:5px}
+.img-drop small{display:block;font-size:12px;line-height:1.8;color:var(--muted);margin-bottom:12px}
+.img-upload-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;text-align:start}
+.img-upload-row{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:9px 11px;font-size:12px}
+.img-upload-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text)}
+.img-upload-state{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.img-upload-row.done .img-upload-state{color:var(--green)}
+.img-upload-row.error{border-color:#f0c9cc;background:#fdf3f4}
+.img-upload-row.error .img-upload-state{color:var(--red)}
+.img-ai{margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.img-ai label{display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.img-ai-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.img-ai-row input{flex:1;min-width:180px;margin:0}
+.img-ai-row button{flex:none;white-space:nowrap}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:14px}
+.img-card{background:var(--white);border:1px solid var(--border);border-radius:15px;overflow:hidden;display:flex;flex-direction:column}
+.img-card-media{position:relative;aspect-ratio:1/1;background:#f4f7f9;display:grid;place-items:center;overflow:hidden}
+.img-card-media img{width:100%;height:100%;object-fit:cover;display:block}
+.img-card-placeholder{font-size:30px;opacity:.45}
+.img-card-tag{position:absolute;top:7px;inset-inline-start:7px;background:rgba(16,45,66,.78);color:#fff;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800;backdrop-filter:blur(3px)}
+.img-card-tag.missing{background:rgba(196,61,72,.85)}
+.img-card-body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:7px;flex:1}
+.img-card-title{font-size:12px;font-weight:800;color:var(--text);line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.img-card-sub{font-size:11px;color:var(--muted);line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.img-card select{width:100%;margin:0;font-size:11.5px;padding:8px 9px;border-radius:10px}
+.img-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.img-card-actions button{margin:0;padding:8px 6px;font-size:11px;border-radius:9px;font-weight:800}
+.img-card-actions .span2{grid-column:1 / -1}
+.img-card button.secondary,.img-card button.edit{background:#f0f5f7;color:#3d5a6b;border:1px solid var(--border)}
+.img-card button.delete{background:#fdf0f1;color:var(--red);border:1px solid #f2d3d6}
+html[data-theme="dark"] .img-chip{background:var(--white);border-color:var(--border);color:var(--muted)}
+html[data-theme="dark"] .img-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+html[data-theme="dark"] .img-chip-badge{background:#12202a;color:#9fb0b9}
+html[data-theme="dark"] .img-drop{background:#12202a;border-color:#2c3f49}
+html[data-theme="dark"] .img-drop.dragging{background:#12332c;border-color:var(--green2)}
+html[data-theme="dark"] .img-upload-row{background:var(--white);border-color:var(--border)}
+html[data-theme="dark"] .img-upload-row.error{background:#2a1a1c;border-color:#5b2d31}
+html[data-theme="dark"] .img-card{background:var(--white);border-color:var(--border)}
+html[data-theme="dark"] .img-card-media{background:#12202a}
+html[data-theme="dark"] .img-card button.secondary,html[data-theme="dark"] .img-card button.edit{background:#12202a;color:#c8dbe2;border-color:var(--border)}
+html[data-theme="dark"] .img-card button.delete{background:#2a1a1c;color:#f19aa1;border-color:#5b2d31}
+html[data-theme="dark"] .img-ai label{color:var(--navy)}
+</style></head>
 
 <body>
 
@@ -785,6 +838,7 @@ html[data-theme="dark"] .souqi-push-card{background:var(--white);border-color:va
   <nav>
     <button class="active" data-page="dashboard">🏠 الرئيسية</button>
     <button data-page="products">📦 المنتجات</button>
+    <button data-page="storeImages" id="storeImagesNav">🖼️ الصور</button>
     <button data-page="inventory" id="inventoryNav">📊 المخزون</button>
     <button data-page="storeProfile" id="storeProfileNav">🌐 واجهة المتجر</button>
     <button data-page="markets" id="marketsNav">🏪 المتاجر</button>
@@ -977,6 +1031,59 @@ html[data-theme="dark"] .souqi-push-card{background:var(--white);border-color:va
         </select>
       </div>
       <div id="productList"></div>
+    </div>
+  </section>
+
+  <!-- صور المتجر -->
+  <section id="storeImages" class="page">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>صور المتجر</h3>
+          <p class="section-caption">كل صور متجرك في مكان واحد: ارفع صورك أو أنشئها بالذكاء الاصطناعي، واربط كل صورة بالصنف اللي تحبه.</p>
+        </div>
+        <span class="count-label" id="imageCount">0 صورة</span>
+      </div>
+
+      <div class="img-filters" id="imageFilters">
+        <button class="img-chip active" data-image-filter="all" type="button">الكل</button>
+        <button class="img-chip" data-image-filter="missing" type="button">أصناف من غير صورة <span class="img-chip-badge" id="missingImageCount">0</span></button>
+        <button class="img-chip" data-image-filter="unassigned" type="button">غير مرتبطة بصنف <span class="img-chip-badge" id="unassignedImageCount">0</span></button>
+      </div>
+
+      <div class="toolbar">
+        <input id="imageSearch" class="search-box" placeholder="🔍 ابحث باسم الصنف">
+      </div>
+
+      <div class="img-drop" id="imageDropZone">
+        <div class="img-drop-icon">🖼️</div>
+        <strong>اسحب صورك هنا أو اختارها من جهازك</strong>
+        <small>تقدر تختار أكتر من صورة مرة واحدة. بنضغط كل صورة قبل الرفع (أطول ضلع 1200 بكسل، جودة 0.82) عشان المتجر يفضل سريع.</small>
+        <input id="imageFilesInput" type="file" accept="image/*" multiple hidden>
+        <button class="primary" id="imagePickBtn" type="button">اختيار صور من الجهاز</button>
+        <div class="img-upload-list" id="imageUploadList" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="img-ai">
+        <label for="imageAiPrompt">✨ إنشاء صورة بالذكاء الاصطناعي</label>
+        <div class="img-ai-row">
+          <input id="imageAiPrompt" placeholder="مثال: كيس أرز مصري على خلفية بيضاء">
+          <button class="secondary" id="imageAiBtn" type="button">إنشاء الصورة</button>
+        </div>
+        <div class="section-caption" id="imageAiStatus" role="status" aria-live="polite">الصورة اللي بتتولد بتنزل في المكتبة على طول، وتقدر تربطها بأي صنف.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>مكتبة الصور</h3>
+          <p class="section-caption">من هنا تربط الصورة بالصنف، تستبدلها، تنزّلها، أو تحذفها.</p>
+        </div>
+        <button class="secondary" id="imageRefreshBtn" type="button">🔄 تحديث</button>
+      </div>
+      <div id="imageGrid" class="img-grid"></div>
+      <div id="imageEmpty" class="empty" style="display:none">لا توجد صور في المكتبة حتى الآن. ابدأ برفع صورة أو إنشاء واحدة بالذكاء الاصطناعي.</div>
     </div>
   </section>
 
@@ -1500,7 +1607,7 @@ async function checkSession(){
 
   $('marketsNav').style.display=isMasterAdmin?'inline-flex':'none';
   $('managerSubscriptionNav').style.display=isMasterAdmin?'none':'inline-flex';
-  document.querySelectorAll('nav button[data-page="offers"],nav button[data-page="storeSettings"],nav button[data-page="deliveryArea"],nav button[data-page="inventory"],nav button[data-page="storeProfile"],nav button[data-page="expenses"],nav button[data-page="integrations"],nav button[data-page="aiTools"]').forEach(b=>b.style.display=isMasterAdmin?'none':'inline-flex');
+  document.querySelectorAll('nav button[data-page="offers"],nav button[data-page="storeSettings"],nav button[data-page="deliveryArea"],nav button[data-page="inventory"],nav button[data-page="storeProfile"],nav button[data-page="expenses"],nav button[data-page="integrations"],nav button[data-page="aiTools"],nav button[data-page="storeImages"]').forEach(b=>b.style.display=isMasterAdmin?'none':'inline-flex');
   $('addMarketPanel').style.display=isMasterAdmin?'block':'none';
   $('requestSubscriptionBtn').style.display=isMasterAdmin?'none':'block';
 
@@ -1567,7 +1674,7 @@ async function loadAll(){
 function openPage(page){
   if(page==='markets'&&!isMasterAdmin)return;
   if(page==='managerSubscription'&&isMasterAdmin)return;
-  if(['offers','storeSettings','deliveryArea','inventory','storeProfile','expenses','integrations','aiTools'].includes(page)&&isMasterAdmin)return;
+  if(['offers','storeSettings','deliveryArea','inventory','storeProfile','expenses','integrations','aiTools','storeImages'].includes(page)&&isMasterAdmin)return;
 
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -1581,6 +1688,7 @@ function openPage(page){
 
   if(page==='dashboard')showDashboard();
   if(page==='products')showProducts();
+  if(page==='storeImages')showStoreImages();
   if(page==='orders')showOrders();
   if(page==='customerContacts')loadCustomerContacts();
   if(page==='delivery')showDeliveryOrders();
@@ -3554,6 +3662,476 @@ function alert(message) { souqiToast(message); }
   try{db.auth.onAuthStateChange(function(){setTimeout(check,400);});}catch(e){}
   check();
 })();
+
+/* ===== صور المتجر ===== */
+const STORE_IMAGE_BUCKET='souqi-product-images';
+const STORE_IMAGE_MAX_SIDE=1200;
+const STORE_IMAGE_QUALITY=0.82;
+let storeImageObjects=[];
+let storeImageFilter='all';
+let storeImageSearch='';
+let storeImagesLoading=false;
+
+function storeImageUrl(path){
+  const res=db.storage.from(STORE_IMAGE_BUCKET).getPublicUrl(path);
+  return res?.data?.publicUrl||'';
+}
+
+function storeImageAssignedProduct(url){
+  if(!url)return null;
+  return products.find(p=>p.image_url&&String(p.image_url)===String(url))||null;
+}
+
+function storeImageFileLabel(item){
+  if(item.productName)return item.productName;
+  const raw=String(item.path||item.url||'').split('/').pop()||'صورة';
+  return raw.replace(/\.[^.]+$/,'');
+}
+
+function storeImageItems(){
+  const items=storeImageObjects.map(o=>({key:o.path,path:o.path,url:o.url,name:o.name,size:o.size,createdAt:o.createdAt}));
+  const known=new Set(items.map(i=>String(i.url)));
+  products.forEach(p=>{
+    const url=String(p.image_url||'');
+    if(!url||known.has(url))return;
+    known.add(url);
+    items.push({key:'product-'+p.id,path:null,url,name:'صورة '+p.name,size:0,createdAt:null,external:true});
+  });
+  return items;
+}
+
+async function loadStoreImages(){
+  if(!managerMarketId)return;
+  if(storeImagesLoading)return;
+  storeImagesLoading=true;
+  const grid=$('imageGrid');
+  if(grid&&!storeImageObjects.length)grid.innerHTML='<div class="empty">جاري تحميل صور المتجر...</div>';
+  try{
+    const root=String(managerMarketId);
+    const collected=[];
+    const pushObjects=(list,prefix)=>{
+      (list||[]).forEach(entry=>{
+        if(!entry||!entry.name)return;
+        const isFolder=!entry.id&&!entry.metadata;
+        if(isFolder)return;
+        const path=prefix?prefix+'/'+entry.name:entry.name;
+        collected.push({path,name:entry.name,size:entry.metadata?.size||0,createdAt:entry.created_at||null,url:storeImageUrl(path)});
+      });
+    };
+    const rootList=await db.storage.from(STORE_IMAGE_BUCKET).list(root,{limit:200});
+    if(rootList.error)throw rootList.error;
+    const folders=[];
+    pushObjects(rootList.data,root);
+    (rootList.data||[]).forEach(entry=>{if(entry&&entry.name&&!entry.id&&!entry.metadata)folders.push(entry.name);});
+    for(const folder of folders){
+      const sub=await db.storage.from(STORE_IMAGE_BUCKET).list(root+'/'+folder,{limit:200});
+      if(sub.error)continue;
+      pushObjects(sub.data,root+'/'+folder);
+    }
+    collected.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+    storeImageObjects=collected;
+  }catch(error){
+    console.error('Store images load failed:',error);
+    if(grid)grid.innerHTML='';
+    souqiToast('تعذر تحميل صور المتجر: '+(error.message||'خطأ غير معروف'),'error');
+  }finally{
+    storeImagesLoading=false;
+    renderStoreImages();
+  }
+}
+
+function renderStoreImages(){
+  const grid=$('imageGrid');
+  if(!grid)return;
+  const items=storeImageItems();
+  const missing=products.filter(p=>!p.image_url);
+  const unassigned=items.filter(i=>!storeImageAssignedProduct(i.url));
+  if($('missingImageCount'))$('missingImageCount').textContent=missing.length.toLocaleString('ar-EG');
+  if($('unassignedImageCount'))$('unassignedImageCount').textContent=unassigned.length.toLocaleString('ar-EG');
+  const term=String(storeImageSearch||'').trim().toLowerCase();
+  grid.replaceChildren();
+  const empty=$('imageEmpty');
+  let cards=[];
+
+  if(storeImageFilter==='missing'){
+    cards=missing.filter(p=>!term||String(p.name||'').toLowerCase().includes(term));
+    cards.forEach(p=>grid.appendChild(buildMissingImageCard(p,unassigned)));
+    if($('imageCount'))$('imageCount').textContent=cards.length.toLocaleString('ar-EG')+' صنف';
+    if(empty){empty.style.display=cards.length?'none':'block';empty.textContent='كل أصناف متجرك عندها صور. تحفة 👌';}
+    return;
+  }
+
+  let list=items;
+  if(storeImageFilter==='unassigned')list=unassigned;
+  if(term){
+    list=list.filter(item=>{
+      const product=storeImageAssignedProduct(item.url);
+      const hay=[item.productName,product?.name,item.path,item.name].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(term);
+    });
+  }
+  list.forEach(item=>grid.appendChild(buildImageCard(item)));
+  if($('imageCount'))$('imageCount').textContent=list.length.toLocaleString('ar-EG')+' صورة';
+  if(empty){
+    empty.style.display=list.length?'none':'block';
+    empty.textContent=storeImageFilter==='unassigned'?'مفيش صور من غير صنف. كل الصور مربوطة.':'لا توجد صور مطابقة.';
+  }
+}
+
+function buildImageCard(item){
+  const card=document.createElement('div');
+  card.className='img-card';
+  const product=storeImageAssignedProduct(item.url);
+  const media=document.createElement('div');
+  media.className='img-card-media';
+  const img=document.createElement('img');
+  img.loading='lazy';
+  img.alt=product?.name||item.name||'صورة';
+  img.src=item.url;
+  img.addEventListener('error',()=>{img.remove();const ph=document.createElement('div');ph.className='img-card-placeholder';ph.textContent='🖼️';media.prepend(ph);});
+  media.appendChild(img);
+  const tag=document.createElement('span');
+  tag.className='img-card-tag'+(product?'':' missing');
+  tag.textContent=product?'مرتبطة بصنف':'غير مرتبطة';
+  media.appendChild(tag);
+  card.appendChild(media);
+
+  const body=document.createElement('div');
+  body.className='img-card-body';
+  addText(body,'div',product?('📦 '+product.name):'🖼️ صورة غير مرتبطة').className='img-card-title';
+  addText(body,'div',product?(item.createdAt?new Date(item.createdAt).toLocaleDateString('ar-EG'):'صورة مرتبطة بصنف'):storeImageFileLabel(item)).className='img-card-sub';
+
+  const picker=document.createElement('select');
+  picker.setAttribute('aria-label','تعيين الصورة لصنف');
+  const first=document.createElement('option');
+  first.value='';first.textContent='تعيين لصنف…';
+  picker.appendChild(first);
+  products.forEach(p=>{
+    const opt=document.createElement('option');
+    opt.value=String(p.id);opt.textContent=p.name||('صنف '+p.id);
+    if(product&&String(product.id)===String(p.id))opt.selected=true;
+    picker.appendChild(opt);
+  });
+  picker.addEventListener('change',()=>{
+    const id=picker.value;
+    if(!id)return;
+    assignStoreImage(item,Number(id),picker);
+  });
+  body.appendChild(picker);
+
+  const actions=document.createElement('div');
+  actions.className='img-card-actions';
+  button(actions,'🔁 استبدال','edit',()=>replaceStoreImage(item));
+  button(actions,'🗑 حذف','delete',()=>deleteStoreImage(item));
+  button(actions,'⬇️ تنزيل','secondary span2',()=>downloadStoreImage(item));
+  body.appendChild(actions);
+  card.appendChild(body);
+  return card;
+}
+
+function buildMissingImageCard(product,unassigned){
+  const card=document.createElement('div');
+  card.className='img-card';
+  const media=document.createElement('div');
+  media.className='img-card-media';
+  const ph=document.createElement('div');
+  ph.className='img-card-placeholder';
+  ph.textContent='📦';
+  media.appendChild(ph);
+  const tag=document.createElement('span');
+  tag.className='img-card-tag missing';
+  tag.textContent='من غير صورة';
+  media.appendChild(tag);
+  card.appendChild(media);
+
+  const body=document.createElement('div');
+  body.className='img-card-body';
+  addText(body,'div','📦 '+(product.name||('صنف '+product.id))).className='img-card-title';
+  addText(body,'div',money(product.price)+' جنيه').className='img-card-sub';
+
+  const picker=document.createElement('select');
+  picker.setAttribute('aria-label','تعيين صورة للصنف');
+  const first=document.createElement('option');
+  first.value='';
+  first.textContent=unassigned.length?'اختار صورة من المكتبة…':'مفيش صور متاحة، ارفع صورة الأول';
+  picker.appendChild(first);
+  unassigned.forEach((item,index)=>{
+    const opt=document.createElement('option');
+    opt.value=String(index);
+    opt.textContent=storeImageFileLabel(item);
+    picker.appendChild(opt);
+  });
+  picker.disabled=!unassigned.length;
+  picker.addEventListener('change',()=>{
+    const index=picker.value;
+    if(index==='')return;
+    const chosen=unassigned[Number(index)];
+    if(chosen)assignStoreImage(chosen,Number(product.id),picker);
+  });
+  body.appendChild(picker);
+
+  const actions=document.createElement('div');
+  actions.className='img-card-actions';
+  button(actions,'⬆️ رفع صورة للصنف','secondary span2',()=>{setStoreImageFilter('all');$('imagePickBtn')?.focus();$('imageDropZone')?.scrollIntoView({behavior:'smooth',block:'center'});});
+  body.appendChild(actions);
+  card.appendChild(body);
+  return card;
+}
+
+function setStoreImageFilter(filter){
+  storeImageFilter=filter;
+  document.querySelectorAll('#imageFilters .img-chip').forEach(chip=>{
+    chip.classList.toggle('active',chip.dataset.imageFilter===filter);
+  });
+  renderStoreImages();
+}
+
+async function assignStoreImage(item,productId,picker){
+  if(!managerMarketId)return souqiToast('سجّل الدخول بحساب مدير المتجر أولاً.','error');
+  const product=products.find(p=>String(p.id)===String(productId));
+  if(!product)return souqiToast('الصنف مش موجود في متجرك.','error');
+  if(picker)picker.disabled=true;
+  try{
+    const {error}=await db.from('products')
+      .update({image_url:item.url,updated_at:new Date().toISOString()})
+      .eq('id',product.id)
+      .eq('supermarket_id',managerMarketId);
+    if(error)throw error;
+    product.image_url=item.url;
+    souqiToast('الصورة اتربطت بـ '+(product.name||'الصنف'));
+    renderStoreImages();
+  }catch(error){
+    console.error('Assign store image failed:',error);
+    souqiToast('تعذر ربط الصورة بالصنف: '+(error.message||'خطأ غير معروف'),'error');
+  }finally{
+    if(picker)picker.disabled=false;
+  }
+}
+
+async function deleteStoreImage(item){
+  const product=storeImageAssignedProduct(item.url);
+  const warn=product?('الصورة دي مربوطة بصنف «'+product.name+'»، وهيتشال منها. تكمل؟'):'هتحذف الصورة من مكتبة متجرك. تكمل؟';
+  if(!confirm(warn))return;
+  try{
+    if(item.path){
+      const {error}=await db.storage.from(STORE_IMAGE_BUCKET).remove([item.path]);
+      if(error)throw error;
+    }
+    const linked=products.filter(p=>p.image_url&&String(p.image_url)===String(item.url));
+    for(const p of linked){
+      const {error}=await db.from('products').update({image_url:null,updated_at:new Date().toISOString()}).eq('id',p.id).eq('supermarket_id',managerMarketId);
+      if(error)throw error;
+      p.image_url=null;
+    }
+    storeImageObjects=storeImageObjects.filter(o=>o.path!==item.path);
+    souqiToast('تم حذف الصورة');
+    renderStoreImages();
+  }catch(error){
+    console.error('Delete store image failed:',error);
+    souqiToast('تعذر حذف الصورة: '+(error.message||'خطأ غير معروف'),'error');
+  }
+}
+
+function downloadStoreImage(item){
+  const link=document.createElement('a');
+  link.href=item.url;
+  link.download=storeImageFileLabel(item)+'.jpg';
+  link.target='_blank';
+  link.rel='noopener';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function replaceStoreImage(item){
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='image/*';
+  input.addEventListener('change',async()=>{
+    const file=input.files&&input.files[0];
+    if(!file)return;
+    try{
+      const compressed=await compressStoreImage(file);
+      const uploaded=await uploadStoreImageFile(compressed);
+      const linked=products.filter(p=>p.image_url&&String(p.image_url)===String(item.url));
+      for(const p of linked){
+        const {error}=await db.from('products').update({image_url:uploaded.url,updated_at:new Date().toISOString()}).eq('id',p.id).eq('supermarket_id',managerMarketId);
+        if(error)throw error;
+        p.image_url=uploaded.url;
+      }
+      if(item.path&&item.path!==uploaded.path){
+        await db.storage.from(STORE_IMAGE_BUCKET).remove([item.path]);
+        storeImageObjects=storeImageObjects.filter(o=>o.path!==item.path);
+      }
+      storeImageObjects.unshift({path:uploaded.path,name:uploaded.path.split('/').pop(),size:compressed.size,createdAt:new Date().toISOString(),url:uploaded.url});
+      souqiToast(linked.length?'تم استبدال الصورة وتحديث الصنف':'تم استبدال الصورة');
+      renderStoreImages();
+    }catch(error){
+      console.error('Replace store image failed:',error);
+      souqiToast('تعذر استبدال الصورة: '+(error.message||'خطأ غير معروف'),'error');
+    }
+  });
+  input.click();
+}
+
+async function compressStoreImage(file){
+  if(!file||!String(file.type||'').startsWith('image/'))throw new Error('الملف ليس صورة.');
+  if(file.type==='image/gif'||file.type==='image/svg+xml')return file;
+  let source=null;
+  try{source=await createImageBitmap(file);}catch(_){source=null;}
+  if(!source){
+    source=await new Promise((resolve,reject)=>{
+      const image=new Image();
+      const url=URL.createObjectURL(file);
+      image.onload=()=>{URL.revokeObjectURL(url);resolve(image);};
+      image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('تعذر قراءة الصورة.'));};
+      image.src=url;
+    });
+  }
+  const width=source.width||source.naturalWidth||0;
+  const height=source.height||source.naturalHeight||0;
+  if(!width||!height)throw new Error('أبعاد الصورة غير معروفة.');
+  const scale=Math.min(1,STORE_IMAGE_MAX_SIDE/Math.max(width,height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(width*scale));
+  canvas.height=Math.max(1,Math.round(height*scale));
+  const context=canvas.getContext('2d');
+  context.fillStyle='#ffffff';
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(source,0,0,canvas.width,canvas.height);
+  if(source.close)source.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',STORE_IMAGE_QUALITY));
+  if(!blob)throw new Error('تعذر ضغط الصورة.');
+  const baseName=String(file.name||'image').replace(/\.[^.]+$/,'')||'image';
+  return new File([blob],baseName+'.jpg',{type:'image/jpeg'});
+}
+
+async function uploadStoreImageFile(file){
+  if(!managerMarketId)throw new Error('سجّل الدخول بحساب مدير المتجر أولاً.');
+  const user=(await db.auth.getUser()).data.user;
+  if(!user)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد.');
+  const extension=(String(file.name||'').split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=String(managerMarketId)+'/'+user.id+'/image-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+extension;
+  const result=await db.storage.from(STORE_IMAGE_BUCKET).upload(path,file,{contentType:file.type||'image/jpeg',cacheControl:'31536000',upsert:false});
+  if(result.error)throw result.error;
+  return {path,url:storeImageUrl(path)};
+}
+
+async function handleStoreImageFiles(fileList){
+  const files=Array.from(fileList||[]);
+  if(!files.length)return;
+  if(!managerMarketId)return souqiToast('سجّل الدخول بحساب مدير المتجر أولاً.','error');
+  const list=$('imageUploadList');
+  let done=0;
+  for(const file of files){
+    const row=document.createElement('div');
+    row.className='img-upload-row';
+    const name=document.createElement('span');
+    name.className='img-upload-name';
+    name.textContent=file.name||'صورة';
+    const state=document.createElement('span');
+    state.className='img-upload-state';
+    state.textContent='جاري الضغط…';
+    row.append(name,state);
+    if(list)list.prepend(row);
+    try{
+      const compressed=await compressStoreImage(file);
+      state.textContent='جاري الرفع…';
+      const uploaded=await uploadStoreImageFile(compressed);
+      storeImageObjects.unshift({path:uploaded.path,name:uploaded.path.split('/').pop(),size:compressed.size,createdAt:new Date().toISOString(),url:uploaded.url});
+      row.classList.add('done');
+      state.textContent='تم ✓';
+      done+=1;
+      renderStoreImages();
+    }catch(error){
+      console.error('Store image upload failed:',error);
+      row.classList.add('error');
+      state.textContent='فشل';
+      const reason=document.createElement('span');
+      reason.className='img-card-sub';
+      reason.textContent=error.message||'تعذر رفع الصورة';
+      row.appendChild(reason);
+    }
+  }
+  renderStoreImages();
+  if(done)souqiToast(done===1?'تم رفع الصورة':'تم رفع '+done+' صور');
+}
+
+async function generateStoreImage(){
+  const promptInput=$('imageAiPrompt');
+  const status=$('imageAiStatus');
+  const buttonEl=$('imageAiBtn');
+  const prompt=String(promptInput?.value||'').trim();
+  if(!prompt)return souqiToast('اكتب وصف الصورة الأول.','error');
+  if(!managerMarketId)return souqiToast('سجّل الدخول بحساب مدير المتجر أولاً.','error');
+  if(buttonEl){buttonEl.disabled=true;buttonEl.textContent='⏳ جاري الإنشاء…';}
+  if(status)status.textContent='بنولّد الصورة دلوقتي، ممكن تاخد شوية ثواني.';
+  try{
+    const sessionResult=await db.auth.getSession();
+    const session=sessionResult.data?.session;
+    if(!session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد.');
+    const response=await fetch('https://souqi-ai-images.engosamataha123.workers.dev/',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
+      body:JSON.stringify({productName:prompt,description:prompt})
+    });
+    let result;
+    try{result=await response.json();}catch(_){throw new Error('استجابة خدمة الصور غير مفهومة.');}
+    if(!response.ok||!result.success||!result.image)throw new Error(result.error||'تعذر إنشاء الصورة.');
+    if(String(result.supermarketId)!==String(managerMarketId))throw new Error('الصورة اللي رجعت مش تابعة لمتجرك.');
+    const binary=atob(result.image);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i+=1)bytes[i]=binary.charCodeAt(i);
+    const blob=new Blob([bytes],{type:result.mimeType||'image/jpeg'});
+    const file=new File([blob],'souqi-ai-'+Date.now()+'.jpg',{type:blob.type});
+    if(status)status.textContent='تم إنشاء الصورة. جاري رفعها للمكتبة…';
+    const compressed=await compressStoreImage(file);
+    const uploaded=await uploadStoreImageFile(compressed);
+    storeImageObjects.unshift({path:uploaded.path,name:uploaded.path.split('/').pop(),size:compressed.size,createdAt:new Date().toISOString(),url:uploaded.url});
+    if(status)status.textContent='الصورة بقت في المكتبة تحت. اربطها بأي صنف من الكارت.';
+    if(promptInput)promptInput.value='';
+    renderStoreImages();
+    souqiToast('تم إنشاء الصورة وإضافتها للمكتبة');
+  }catch(error){
+    console.error('AI store image failed:',error);
+    if(status)status.textContent='تعذر إنشاء الصورة: '+(error.message||'خطأ غير معروف');
+    souqiToast('تعذر إنشاء الصورة: '+(error.message||'خطأ غير معروف'),'error');
+  }finally{
+    if(buttonEl){buttonEl.disabled=false;buttonEl.textContent='إنشاء الصورة';}
+  }
+}
+
+function showStoreImages(){
+  renderStoreImages();
+  loadStoreImages();
+}
+
+(function initStoreImagesSection(){
+  const pick=$('imagePickBtn');
+  const input=$('imageFilesInput');
+  const zone=$('imageDropZone');
+  const search=$('imageSearch');
+  const aiBtn=$('imageAiBtn');
+  const refresh=$('imageRefreshBtn');
+  if(pick&&input)pick.addEventListener('click',()=>input.click());
+  if(input)input.addEventListener('change',()=>{handleStoreImageFiles(input.files);input.value='';});
+  if(zone){
+    ['dragenter','dragover'].forEach(type=>zone.addEventListener(type,event=>{event.preventDefault();zone.classList.add('dragging');}));
+    ['dragleave','dragend'].forEach(type=>zone.addEventListener(type,()=>zone.classList.remove('dragging')));
+    zone.addEventListener('drop',event=>{
+      event.preventDefault();
+      zone.classList.remove('dragging');
+      handleStoreImageFiles(event.dataTransfer?.files);
+    });
+  }
+  if(search)search.addEventListener('input',()=>{storeImageSearch=search.value;renderStoreImages();});
+  document.querySelectorAll('#imageFilters .img-chip').forEach(chip=>{
+    chip.addEventListener('click',()=>setStoreImageFilter(chip.dataset.imageFilter||'all'));
+  });
+  if(aiBtn)aiBtn.addEventListener('click',generateStoreImage);
+  if(refresh)refresh.addEventListener('click',()=>{storeImageObjects=[];loadStoreImages();});
+})();
+
 </script>
 
 
