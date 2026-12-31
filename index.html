@@ -376,6 +376,14 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
 <style>.souqi-bell{position:relative;width:36px;height:36px;border-radius:12px;color:#e8f6f1;display:grid;place-items:center}
 .souqi-bell-badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;border-radius:10px;background:#e2493f;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .souqi-bell-badge[hidden]{display:none}
+/* ===== تتبع المندوب ===== */
+.courier-wrap{margin-top:14px;border:1px solid var(--border,#e5ebf0);border-radius:15px;padding:12px;background:#f7fbfa}
+.courier-head{font-size:13px;font-weight:900;color:#10503f;margin-bottom:6px}
+.courier-eta{font-size:12px;line-height:1.9;color:#4a6b60;margin-bottom:10px}
+.courier-map{height:230px;border-radius:12px;overflow:hidden}
+html[data-theme="dark"] .courier-wrap{background:#12202a;border-color:#2c3f49}
+html[data-theme="dark"] .courier-head{color:#cfe8e0}
+html[data-theme="dark"] .courier-eta{color:#9fb0b9}
 /* ===== أورنج كاش: صورة التحويل ===== */
 .pay-option.disabled{opacity:.55;cursor:not-allowed}
 .pay-badge{margin-inline-start:auto;font-size:10px;font-weight:900;background:#eef3f6;color:#567080;border-radius:20px;padding:3px 8px}
@@ -556,6 +564,12 @@ html[data-theme="dark"] .pay-badge{background:#12202a;color:#9fb0b9}
         <button id="trackBtn" type="button">متابعة الطلب</button>
       </div>
       <div id="trackingResult" class="result" aria-live="polite"></div>
+      <div id="courierMapWrap" class="courier-wrap" hidden>
+        <div class="courier-head">🛵 تتبع المندوب</div>
+        <div id="courierEta" class="courier-eta"></div>
+        <div id="courierMap" class="courier-map"></div>
+      </div>
+
       <div class="proof-box" id="paymentProofBox" hidden>
         <div class="proof-head">🟠 تحويل أورنج كاش</div>
         <div class="proof-info" id="paymentProofInfo"></div>
@@ -1616,6 +1630,7 @@ async function trackOrder(silent = false) {
     addResultLine(box, "حالة الطلب", String(order.order_status || "جديد"));
     renderOrderTimeline(box, order.order_status);
     souqiRenderPaymentStatus(box, code);
+    souqiCourierView(code);
 
     const shareBtn = document.createElement("button");
     shareBtn.type = "button";
@@ -2444,6 +2459,72 @@ async function souqiRenderPaymentStatus(box, code) {
     souqiUploadProof();
   });
 })();
+
+/* ===== تتبع المندوب على الخريطة ===== */
+let souqiCourierMap = null;
+let souqiCourierMarkers = {};
+let souqiCourierTimer = null;
+let souqiCourierCode = null;
+
+function souqiDistanceKm(a, b) {
+  const R = 6371;
+  const dLat = (b.lat - a.lat) * Math.PI / 180;
+  const dLon = (b.lon - a.lon) * Math.PI / 180;
+  const la1 = a.lat * Math.PI / 180;
+  const la2 = b.lat * Math.PI / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function souqiCourierClose() {
+  const wrap = $("courierMapWrap");
+  if (wrap) wrap.hidden = true;
+  if (souqiCourierTimer) { clearInterval(souqiCourierTimer); souqiCourierTimer = null; }
+  souqiCourierCode = null;
+}
+
+async function souqiCourierView(code) {
+  const wrap = $("courierMapWrap");
+  const eta = $("courierEta");
+  if (!wrap || typeof L === "undefined") return;
+  try {
+    const result = await supabase.rpc("courier_customer_position", { p_tracking_code: code });
+    if (result.error || !result.data) return souqiCourierClose();
+    const data = result.data;
+    if (!data.active) return souqiCourierClose();
+    wrap.hidden = false;
+    if (!souqiCourierMap) {
+      souqiCourierMap = L.map("courierMap", { zoomControl: false, attributionControl: false }).setView([data.lat || 30.04, data.lon || 31.23], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(souqiCourierMap);
+    }
+    const courierIcon = L.divIcon({ html: "🛵", className: "", iconSize: [30, 30] });
+    const homeIcon = L.divIcon({ html: "🏠", className: "", iconSize: [26, 26] });
+    const courierPoint = { lat: Number(data.lat), lon: Number(data.lon) };
+    if (!souqiCourierMarkers.courier) souqiCourierMarkers.courier = L.marker([courierPoint.lat, courierPoint.lon], { icon: courierIcon }).addTo(souqiCourierMap);
+    else souqiCourierMarkers.courier.setLatLng([courierPoint.lat, courierPoint.lon]);
+    let distance = null;
+    if (data.dest_lat && data.dest_lon) {
+      const dest = { lat: Number(data.dest_lat), lon: Number(data.dest_lon) };
+      if (!souqiCourierMarkers.home) souqiCourierMarkers.home = L.marker([dest.lat, dest.lon], { icon: homeIcon }).addTo(souqiCourierMap);
+      distance = souqiDistanceKm(courierPoint, dest);
+      if (!souqiCourierMarkers.line) souqiCourierMarkers.line = L.polyline([[courierPoint.lat, courierPoint.lon], [dest.lat, dest.lon]], { color: "#07866d", weight: 3, dashArray: "6 6" }).addTo(souqiCourierMap);
+      else souqiCourierMarkers.line.setLatLngs([[courierPoint.lat, courierPoint.lon], [dest.lat, dest.lon]]);
+      souqiCourierMap.fitBounds([[courierPoint.lat, courierPoint.lon], [dest.lat, dest.lon]], { padding: [30, 30] });
+    } else {
+      souqiCourierMap.setView([courierPoint.lat, courierPoint.lon], 15);
+    }
+    if (eta) {
+      const minutes = distance === null ? null : Math.max(1, Math.round(distance / 25 * 60));
+      eta.textContent = "🛵 المندوب " + (data.courier_name || "") + " في الطريق" + (distance !== null ? " • المسافة " + distance.toFixed(1) + " كم • الوصول خلال " + minutes + " دقيقة تقريبًا" : "") + " • آخر تحديث " + new Date(data.recorded_at).toLocaleTimeString("ar-EG");
+    }
+    setTimeout(() => { if (souqiCourierMap) souqiCourierMap.invalidateSize(); }, 250);
+    if (souqiCourierCode !== code) {
+      souqiCourierCode = code;
+      if (souqiCourierTimer) clearInterval(souqiCourierTimer);
+      souqiCourierTimer = setInterval(() => { if (!document.hidden) souqiCourierView(code); }, 20000);
+    }
+  } catch (error) {}
+}
 
 </script>
 </body>

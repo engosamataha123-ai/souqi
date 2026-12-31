@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوقي — تطبيق المندوب</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102d42;--green:#07866d;--bg:#f3f6f9;--white:#fff;--text:#203345;--muted:#7a8997;--border:#e5ebf0;--red:#c43d48;--shadow:0 8px 28px rgba(22,48,69,.065);--radius:18px;--font-ui:"Tajawal","Segoe UI",Arial,sans-serif}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0f1a21;--white:#16242c;--text:#e6edf0;--muted:#9fb0b9;--border:#2c3f49;--navy:#d9eee9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);padding-bottom:24px}
+header{background:linear-gradient(135deg,#102d42,#17465a);color:#fff;padding:18px 16px 22px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px}
+.brand-name{font-weight:900;font-size:17px}
+.brand-sub{font-size:11px;opacity:.8}
+header h1{font-size:20px;margin:14px 0 4px}
+header p{margin:0;font-size:12px;opacity:.85;line-height:1.8}
+main{padding:14px}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.panel h2{font-size:15px;margin:0 0 4px}
+.panel .cap{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.8}
+input{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--white);color:var(--text);font-family:inherit;font-size:14px;margin-bottom:10px}
+button{font-family:inherit;font-size:14px;font-weight:800;border:0;border-radius:12px;padding:13px;cursor:pointer;width:100%}
+button.primary{background:var(--green);color:#fff}
+button.primary:disabled{opacity:.6}
+button.light{background:#eef3f6;color:#31584b}
+.order{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.order-id{font-weight:900;font-size:14px}
+.order-amount{font-weight:900;color:var(--green);font-size:16px}
+.order-meta{font-size:12px;color:var(--muted);line-height:1.9;margin-top:6px}
+.order-actions{display:grid;gap:8px;margin-top:10px}
+.chip{display:inline-block;border-radius:20px;padding:2px 9px;font-size:10px;font-weight:900;margin-inline-start:6px;background:#eef3f6;color:#567080}
+.chip.active{background:#e7f8ef;color:#128c5a}
+.chip.new{background:#fff4e2;color:#9a6b14}
+.empty{padding:22px 12px;text-align:center;color:var(--muted);background:var(--white);border:1px dashed var(--border);border-radius:14px;font-size:13px;line-height:1.9}
+.msg{font-size:12px;line-height:1.8;color:var(--red);min-height:18px}
+.msg.good{color:var(--green)}
+#gpsBar{position:fixed;inset-inline:12px;bottom:12px;background:rgba(16,45,66,.94);color:#fff;border-radius:14px;padding:10px 12px;font-size:11px;line-height:1.7;display:none}
+#gpsBar.show{display:block}
+.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+a.call{display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;color:#31584b;background:#eef3f6;font-weight:800;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo">🛵</div>
+    <div><div class="brand-name">سوقي</div><div class="brand-sub">تطبيق المندوب</div></div>
+  </div>
+  <h1 id="headerTitle">توصيل طلبات المتجر</h1>
+  <p id="headerSub">سجّل برقم تليفونك والكود اللي مديك له مدير المتجر.</p>
+</header>
+<main>
+  <section class="panel" id="loginPanel">
+    <h2>تسجيل الدخول</h2>
+    <p class="cap">الرقم والكود من مدير المتجر.</p>
+    <input id="phone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+    <input id="code" type="tel" inputmode="numeric" dir="ltr" placeholder="الكود">
+    <button class="primary" id="loginBtn" type="button">دخول</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+  <section id="app" class="hidden">
+    <div class="topbar">
+      <span id="whoami"></span>
+      <button class="light" id="logoutBtn" type="button" style="width:auto;padding:7px 12px;font-size:11px">خروج</button>
+    </div>
+    <div class="panel">
+      <h2>طلبات جاهزة للتوصيل</h2>
+      <p class="cap" id="ordersCap">استلم الطلب من المتجر، وبعدها سلّمه للعميل وسجّل الكاش اللي حصّلته.</p>
+      <button class="light" id="refreshBtn" type="button">🔄 تحديث</button>
+    </div>
+    <div id="orders"></div>
+  </section>
+</main>
+<div id="gpsBar"></div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const db=createClient('https://quotiimqvjljxatzdjne.supabase.co','sb_publishable_nHAC_ElMFx_t5wO9gSppvA_atV4qyB4',{auth:{persistSession:false}});
+const $=id=>document.getElementById(id);
+const TOKEN_KEY='souqi_courier_token';
+const ME_KEY='souqi_courier_me';
+let courier=null,activeOrderId=null,gpsTimer=null,lastPing=0;
+const money=v=>Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
+function setMsg(t,good){const el=$('loginMsg');el.textContent=t||'';el.classList.toggle('good',!!good);}
+function toast(text,isError){
+  const el=document.createElement('div');
+  el.textContent=text;
+  el.style.cssText='position:fixed;inset-inline:14px;bottom:70px;background:'+(isError?'#a3323b':'#12313f')+';color:#fff;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.7;z-index:99';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),4000);
+}
+async function login(){
+  const phone=$('phone').value.trim(),code=$('code').value.trim();
+  if(!phone||!code)return setMsg('اكتب الرقم والكود.');
+  $('loginBtn').disabled=true;
+  try{
+    const {data,error}=await db.rpc('courier_login',{p_phone:phone,p_code:code});
+    if(error)throw error;
+    if(!data||!data.token)throw new Error('الرقم أو الكود غلط.');
+    localStorage.setItem(TOKEN_KEY,data.token);
+    localStorage.setItem(ME_KEY,JSON.stringify(data));
+    courier=data;
+    await enterApp();
+  }catch(error){setMsg(error.message||'تعذر الدخول.');}
+  finally{$('loginBtn').disabled=false;}
+}
+async function enterApp(){
+  $('loginPanel').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('whoami').textContent=(courier.name||'مندوب')+' • '+(courier.store_name||'');
+  $('headerTitle').textContent='مرحبًا '+(courier.name||'');
+  $('headerSub').textContent='طلبات '+(courier.store_name||'المتجر')+' اللي جاهزة للتوصيل.';
+  await loadOrders();
+  setInterval(()=>{if(document.visibilityState==='visible')loadOrders(true);},20000);
+}
+async function loadOrders(silent){
+  const token=localStorage.getItem(TOKEN_KEY);
+  if(!token)return logout();
+  try{
+    const {data,error}=await db.rpc('courier_orders',{p_token:token});
+    if(error)throw error;
+    renderOrders(Array.isArray(data)?data:[]);
+  }catch(error){
+    if(String(error.message||'').includes('الجلسة'))return logout();
+    if(!silent)$('orders').innerHTML='<div class="empty">تعذر تحميل الطلبات: '+error.message+'</div>';
+  }
+}
+function renderOrders(orders){
+  const box=$('orders');box.replaceChildren();
+  if(!orders.length){
+    const empty=document.createElement('div');empty.className='empty';
+    empty.textContent='مفيش طلبات جاهزة دلوقتي. هتلاقي هنا أي طلب المتجر يجهزه.';
+    box.appendChild(empty);return;
+  }
+  orders.forEach(order=>{
+    const card=document.createElement('div');card.className='order';
+    const top=document.createElement('div');top.className='order-top';
+    const left=document.createElement('div');
+    const idLine=document.createElement('div');idLine.className='order-id';idLine.textContent='طلب رقم '+order.id;
+    const chip=document.createElement('span');chip.className='chip '+(order.status==='في الطريق'?'active':'new');chip.textContent=order.status||'';
+    idLine.appendChild(chip);left.appendChild(idLine);
+    [ '👤 '+(order.customer_name||'عميل')+' • 📞 '+(order.phone||'-'),
+      '📍 '+(order.address||'من غير عنوان'),
+      '🧺 '+(order.items_count||0)+' صنف ('+(order.items_qty||0)+' قطعة) • 💵 هتحصّل '+money(order.total)+' جنيه'
+    ].forEach(line=>{const d=document.createElement('div');d.className='order-meta';d.textContent=line;left.appendChild(d);});
+    const amount=document.createElement('div');amount.className='order-amount';amount.textContent=money(order.total)+' ج';
+    top.append(left,amount);card.appendChild(top);
+    const actions=document.createElement('div');actions.className='order-actions';
+    if(!order.courier_id){
+      const take=document.createElement('button');take.className='primary';take.textContent='استلمت الطلب من المتجر';
+      take.addEventListener('click',()=>acceptOrder(order.id));actions.appendChild(take);
+    }else if(!order.courier_picked_at){
+      const pick=document.createElement('button');pick.className='primary';pick.textContent='استلمت من المتجر';
+      pick.addEventListener('click',()=>pickedOrder(order.id));actions.appendChild(pick);
+    }else{
+      const deliver=document.createElement('button');deliver.className='primary';deliver.textContent='سلّمت للعميل ✅';
+      deliver.addEventListener('click',()=>deliverOrder(order.id,order.total));actions.appendChild(deliver);
+      const call=document.createElement('a');call.className='call';call.href='tel:'+(order.phone||'');call.textContent='📞 اتصل بالعميل';
+      actions.appendChild(call);
+    }
+    card.appendChild(actions);box.appendChild(card);
+  });
+}
+async function acceptOrder(id){
+  try{
+    const {error}=await db.rpc('courier_accept',{p_token:localStorage.getItem(TOKEN_KEY),p_order_id:id});
+    if(error)throw error;
+    await loadOrders();toast('الطلب بقى معاك. استلمه من المتجر وبعدها ابدأ التوصيل.');
+  }catch(error){toast(error.message||'تعذر استلام الطلب.',true);}
+}
+async function pickedOrder(id){
+  try{
+    const {error}=await db.rpc('courier_picked',{p_token:localStorage.getItem(TOKEN_KEY),p_order_id:id});
+    if(error)throw error;
+    activeOrderId=id;startGps(id);await loadOrders();
+    toast('الطلب في الطريق للعميل. بنبعت موقعك كل نص دقيقة.');
+  }catch(error){toast(error.message||'تعذر تحديث الطلب.',true);}
+}
+async function deliverOrder(id,cash){
+  const raw=prompt('المبلغ اللي حصّلته كاش من العميل (جنيه):',String(cash||0));
+  if(raw===null)return;
+  const amount=Number(String(raw).replace(/[^0-9.]/g,''));
+  if(!Number.isFinite(amount)||amount<0)return toast('اكتب مبلغ صحيح.',true);
+  try{
+    const {error}=await db.rpc('courier_delivered',{p_token:localStorage.getItem(TOKEN_KEY),p_order_id:id,p_cash:amount});
+    if(error)throw error;
+    if(activeOrderId===id){activeOrderId=null;stopGps();}
+    await loadOrders();toast('تم تسجيل التسليم والكاش '+money(amount)+' جنيه.');
+  }catch(error){toast(error.message||'تعذر تسجيل التسليم.',true);}
+}
+function startGps(orderId){
+  stopGps();
+  if(!navigator.geolocation)return;
+  const send=()=>{
+    navigator.geolocation.getCurrentPosition(async position=>{
+      const now=Date.now();
+      if(now-lastPing<20000)return;
+      lastPing=now;
+      try{
+        await db.rpc('courier_ping',{p_token:localStorage.getItem(TOKEN_KEY),p_order_id:orderId,
+          p_lat:position.coords.latitude,p_lon:position.coords.longitude,p_accuracy:position.coords.accuracy||null});
+        const bar=$('gpsBar');bar.classList.add('show');
+        bar.textContent='📍 بنبعت موقعك للمتجر والعميل — آخر إرسال '+new Date().toLocaleTimeString('ar-EG');
+      }catch(error){
+        const bar=$('gpsBar');bar.classList.add('show');bar.textContent='تعذر إرسال الموقع: '+(error.message||'');
+      }
+    },()=>{},{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+  };
+  send();gpsTimer=setInterval(send,25000);
+}
+function stopGps(){if(gpsTimer){clearInterval(gpsTimer);gpsTimer=null;}$('gpsBar').classList.remove('show');}
+function logout(){
+  localStorage.removeItem(TOKEN_KEY);courier=null;stopGps();
+  $('app').classList.add('hidden');$('loginPanel').classList.remove('hidden');
+  $('headerTitle').textContent='توصيل طلبات المتجر';
+  $('headerSub').textContent='سجّل برقم تليفونك والكود اللي مديك له مدير المتجر.';
+}
+(async function boot(){
+  $('loginBtn').addEventListener('click',login);
+  $('logoutBtn').addEventListener('click',logout);
+  $('refreshBtn').addEventListener('click',()=>loadOrders());
+  const token=localStorage.getItem(TOKEN_KEY);
+  if(!token)return;
+  try{
+    const {error}=await db.rpc('courier_orders',{p_token:token});
+    if(error)throw error;
+    courier=JSON.parse(localStorage.getItem(ME_KEY)||'{"name":"مندوب"}');
+    await enterApp();
+  }catch(error){logout();}
+})();
+</script>
+</body>
+</html>

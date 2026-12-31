@@ -879,6 +879,7 @@ html[data-theme="dark"] .wallet-total{background:#12202a;color:#c8dbe2}
     <button data-page="products">📦 المنتجات</button>
     <button data-page="storeImages" id="storeImagesNav">🖼️ الصور</button>
     <button data-page="payments" id="paymentsNav">💳 المدفوعات<span class="souqi-badge" id="paymentsBadge" hidden>0</span></button>
+    <button data-page="couriers" id="couriersNav">🛵 المندوبين</button>
     <button data-page="inventory" id="inventoryNav">📊 المخزون</button>
     <button data-page="storeProfile" id="storeProfileNav">🌐 واجهة المتجر</button>
     <button data-page="markets" id="marketsNav">🏪 المتاجر</button>
@@ -1071,6 +1072,33 @@ html[data-theme="dark"] .wallet-total{background:#12202a;color:#c8dbe2}
         </select>
       </div>
       <div id="productList"></div>
+    </div>
+  </section>
+
+  <!-- المندوبين -->
+  <section id="couriers" class="page">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>مندوبين التوصيل</h3>
+          <p class="section-caption">أضف مندوب برقم تليفونه وكود تديهوله. المندوب بيدخل بتطبيق courier.html بالرقم والكود، ويشوف طلبات متجرك الجاهزة بس.</p>
+        </div>
+        <span class="section-icon">🛵</span>
+      </div>
+      <input id="courierName" placeholder="اسم المندوب">
+      <div class="form-grid">
+        <input id="courierPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+        <input id="courierCode" type="tel" inputmode="numeric" dir="ltr" placeholder="كود الدخول 4 أرقام">
+      </div>
+      <button class="primary full" id="addCourierBtn" type="button">إضافة المندوب</button>
+      <div id="courierMessage" class="section-caption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>المندوبين المسجلين</h3><p class="section-caption">اقفل أي مندوب بضغطة، ودخوله يبقى موقوف.</p></div>
+        <span class="count-label" id="courierCount">0 مندوب</span>
+      </div>
+      <div id="courierList"></div>
     </div>
   </section>
 
@@ -1678,7 +1706,7 @@ async function checkSession(){
 
   $('marketsNav').style.display=isMasterAdmin?'inline-flex':'none';
   $('managerSubscriptionNav').style.display=isMasterAdmin?'none':'inline-flex';
-  document.querySelectorAll('nav button[data-page="offers"],nav button[data-page="storeSettings"],nav button[data-page="deliveryArea"],nav button[data-page="inventory"],nav button[data-page="storeProfile"],nav button[data-page="expenses"],nav button[data-page="integrations"],nav button[data-page="aiTools"],nav button[data-page="storeImages"],nav button[data-page="payments"]').forEach(b=>b.style.display=isMasterAdmin?'none':'inline-flex');
+  document.querySelectorAll('nav button[data-page="offers"],nav button[data-page="storeSettings"],nav button[data-page="deliveryArea"],nav button[data-page="inventory"],nav button[data-page="storeProfile"],nav button[data-page="expenses"],nav button[data-page="integrations"],nav button[data-page="aiTools"],nav button[data-page="storeImages"],nav button[data-page="payments"],nav button[data-page="couriers"]').forEach(b=>b.style.display=isMasterAdmin?'none':'inline-flex');
   $('addMarketPanel').style.display=isMasterAdmin?'block':'none';
   $('requestSubscriptionBtn').style.display=isMasterAdmin?'none':'block';
 
@@ -1740,13 +1768,13 @@ async function loadAll(){
   }
 
   souqiStartOrderWatch();
-  if(!isMasterAdmin)loadPaymentQueue();
+  if(!isMasterAdmin){loadPaymentQueue();loadCouriers();}
 }
 
 function openPage(page){
   if(page==='markets'&&!isMasterAdmin)return;
   if(page==='managerSubscription'&&isMasterAdmin)return;
-  if(['offers','storeSettings','deliveryArea','inventory','storeProfile','expenses','integrations','aiTools','storeImages','payments'].includes(page)&&isMasterAdmin)return;
+  if(['offers','storeSettings','deliveryArea','inventory','storeProfile','expenses','integrations','aiTools','storeImages','payments','couriers'].includes(page)&&isMasterAdmin)return;
 
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -1762,6 +1790,7 @@ function openPage(page){
   if(page==='products')showProducts();
   if(page==='storeImages')showStoreImages();
   if(page==='payments'){loadWallets();loadPaymentQueue();}
+  if(page==='couriers')loadCouriers();
   if(page==='orders')showOrders();
   if(page==='customerContacts')loadCustomerContacts();
   if(page==='delivery')showDeliveryOrders();
@@ -2750,6 +2779,24 @@ function showOrders(){
     }
 
     row.appendChild(actions);
+
+    if(storeCouriers.length&&o.status!=='تم التسليم'&&o.status!=='ملغي'){
+      const assign=document.createElement('select');
+      assign.setAttribute('aria-label','إسناد الطلب لمندوب');
+      const none=document.createElement('option');
+      none.value='';none.textContent='🛵 إسناد لمندوب…';
+      assign.appendChild(none);
+      storeCouriers.filter(c=>c.active).forEach(c=>{
+        const option=document.createElement('option');
+        option.value=String(c.id);
+        option.textContent=c.name||('مندوب '+c.id);
+        if(o.courier_id&&String(o.courier_id)===String(c.id))option.selected=true;
+        assign.appendChild(option);
+      });
+      assign.addEventListener('change',()=>assignCourier(o.id,assign.value));
+      row.appendChild(assign);
+    }
+
     list.appendChild(row);
   });
 }
@@ -4488,6 +4535,98 @@ async function rejectPayment(id) {
   document.querySelectorAll("#paymentFilters .img-chip").forEach(chip => {
     chip.addEventListener("click", () => setPaymentFilter(chip.dataset.payFilter || "pending"));
   });
+})();
+
+/* ===== مندوبين التوصيل ===== */
+let storeCouriers = [];
+
+async function loadCouriers() {
+  const list = $("courierList");
+  if (!list || !managerMarketId) return;
+  try {
+    const { data, error } = await db.rpc("admin_list_couriers");
+    if (error) throw error;
+    storeCouriers = Array.isArray(data) ? data : [];
+  } catch (error) {
+    storeCouriers = [];
+    if (list) list.innerHTML = "";
+    souqiToast("تعذر تحميل المندوبين: " + (error.message || ""), "error");
+    return;
+  }
+  renderCouriers();
+}
+
+function renderCouriers() {
+  const list = $("courierList");
+  if (!list) return;
+  list.replaceChildren();
+  if ($("courierCount")) $("courierCount").textContent = storeCouriers.length.toLocaleString("ar-EG") + " مندوب";
+  if (!storeCouriers.length) {
+    addText(list, "div", "مفيش مندوبين لسه. أضف أول مندوب من الفورم فوق.").className = "empty";
+    return;
+  }
+  storeCouriers.forEach(courier => {
+    const row = document.createElement("div");
+    row.className = "item";
+    addText(row, "h3", "🛵 " + (courier.name || "مندوب"));
+    addText(row, "small", "📞 " + (courier.phone || "-") + " • الكود: " + (courier.code || "-") + (courier.active ? "" : " • موقوف")).className = "store-name";
+    const actions = document.createElement("div");
+    actions.className = "inline-actions";
+    button(actions, courier.active ? "إيقاف" : "تشغيل", courier.active ? "delete" : "edit", () => toggleCourier(courier));
+    row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+
+async function createCourier() {
+  const name = $("courierName").value.trim();
+  const phone = $("courierPhone").value.trim();
+  const code = $("courierCode").value.trim();
+  const message = $("courierMessage");
+  if (name.length < 2 || phone.length < 8 || code.length < 4) {
+    if (message) message.textContent = "اكتب الاسم والرقم والكود (4 أرقام على الأقل).";
+    return;
+  }
+  $("addCourierBtn").disabled = true;
+  try {
+    const { error } = await db.rpc("admin_create_courier", { p_name: name, p_phone: phone, p_code: code });
+    if (error) throw error;
+    $("courierName").value = ""; $("courierPhone").value = ""; $("courierCode").value = "";
+    if (message) message.textContent = "تم إضافة المندوب. ادّيله الرقم والكود.";
+    await loadCouriers();
+    souqiToast("تم إضافة المندوب");
+  } catch (error) {
+    if (message) message.textContent = "تعذر الإضافة: " + (error.message || "");
+    souqiToast("تعذر إضافة المندوب: " + (error.message || ""), "error");
+  } finally {
+    $("addCourierBtn").disabled = false;
+  }
+}
+
+async function toggleCourier(courier) {
+  try {
+    const { error } = await db.rpc("admin_set_courier_active", { p_id: courier.id, p_active: !courier.active });
+    if (error) throw error;
+    await loadCouriers();
+  } catch (error) {
+    souqiToast("تعذر التحديث: " + (error.message || ""), "error");
+  }
+}
+
+async function assignCourier(orderId, courierId) {
+  try {
+    const { error } = await db.rpc("admin_assign_courier", { p_order_id: orderId, p_courier_id: courierId ? Number(courierId) : null });
+    if (error) throw error;
+    souqiToast(courierId ? "تم إسناد الطلب للمندوب" : "تم إلغاء إسناد الطلب");
+    await refreshOrders(true);
+  } catch (error) {
+    souqiToast("تعذر الإسناد: " + (error.message || ""), "error");
+  }
+}
+
+(function initCouriersSection() {
+  const add = $("addCourierBtn");
+  if (add) add.addEventListener("click", createCourier);
 })();
 
 </script>
