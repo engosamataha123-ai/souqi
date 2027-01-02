@@ -359,6 +359,32 @@ html[data-theme="dark"] .tl-cancel-note{background:#3a1f22;color:#f3b6b6}
   .brand h1{font-size:20px}
   .hero h2{font-size:21px}
 }
+
+/* ===== سوقي: المساعد الذكي ===== */
+.as-fab{position:fixed;z-index:25;left:14px;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;font-weight:900;font-size:13px;box-shadow:0 14px 30px rgba(8,126,103,.32)}
+.as-fab span{white-space:nowrap}
+.as-sheet{position:fixed;z-index:60;inset:0;display:flex;flex-direction:column;background:var(--bg);transform:translateY(102%);transition:transform .28s ease;visibility:hidden}
+.as-sheet.open{transform:translateY(0);visibility:visible}
+.as-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 12px;background:linear-gradient(135deg,var(--navy),#164a60);color:#fff}
+.as-title strong{display:block;font-size:16px}
+.as-title small{display:block;font-size:11px;color:#bfd6e0;margin-top:3px}
+.as-close{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;width:36px;height:36px;font-size:15px}
+.as-log{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:9px}
+.as-msg{max-width:86%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.as-msg.bot{background:#fff;border:1px solid var(--line);color:var(--ink);border-bottom-right-radius:5px;align-self:flex-start;box-shadow:0 4px 14px rgba(20,45,60,.04)}
+.as-msg.me{background:var(--teal);color:#fff;border-bottom-left-radius:5px;align-self:flex-end}
+.as-msg.as-typing{color:var(--muted);letter-spacing:2px}
+.as-chips{display:flex;gap:7px;overflow-x:auto;padding:6px 14px 2px}
+.as-chips button{flex:none;border:1px solid #d6e6e0;background:#fff;color:var(--teal);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:bold}
+.as-form{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.as-form input{flex:1;border:1px solid #dfe7eb;border-radius:14px;padding:12px 14px;font-size:13px;background:#fbfcfd;color:var(--ink)}
+.as-form button{border:0;border-radius:14px;background:var(--teal);color:#fff;font-weight:900;padding:0 18px}
+html[data-theme="dark"] .as-sheet{background:#0f1c24}
+html[data-theme="dark"] .as-msg.bot{background:#16262f;border-color:#273a45;color:#dcebf2}
+html[data-theme="dark"] .as-chips button{background:#16262f;border-color:#2c4450;color:#8fe0c9}
+html[data-theme="dark"] .as-form{background:#12212a;border-color:#273a45}
+html[data-theme="dark"] .as-form input{background:#0f1c24;border-color:#2c4450;color:#e6f1f6}
+@media (min-width:760px){.as-sheet{inset:auto 0 0 auto;width:420px;height:78vh;right:16px;bottom:16px;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(9,28,38,.28);border:1px solid var(--line)}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -612,6 +638,26 @@ html[data-theme="dark"] .pay-badge{background:#12202a;color:#9fb0b9}
     </section>
     <div class="footer-note">سوقي • تجربة تسوق أسهل لبيتك 💚</div>
   </main>
+</div>
+
+
+<button id="assistantFab" class="as-fab" type="button" aria-label="افتح المساعد الذكي">💬<span>مساعد سوقي</span></button>
+<div id="assistantSheet" class="as-sheet" aria-hidden="true" role="dialog" aria-label="مساعد سوقي">
+  <div class="as-head">
+    <div class="as-title"><strong>مساعد سوقي</strong><small>اكتب بالعامية وأنا أدور وأضيف للسلة</small></div>
+    <button id="assistantClose" class="as-close" type="button" aria-label="إغلاق المساعد">✕</button>
+  </div>
+  <div id="assistantLog" class="as-log" aria-live="polite"></div>
+  <div class="as-chips" id="assistantChips">
+    <button type="button">عايز عيش ولبن</button>
+    <button type="button">أرخص زيت</button>
+    <button type="button">السلة فيها إيه؟</button>
+    <button type="button">اطلب</button>
+  </div>
+  <form id="assistantForm" class="as-form">
+    <input id="assistantInput" placeholder="مثال: عايز ٢ كيلو طماطم" autocomplete="off" aria-label="رسالتك للمساعد">
+    <button type="submit" id="assistantSend">إرسال</button>
+  </form>
 </div>
 
 <nav class="bottom-nav" aria-label="التنقل الرئيسي">
@@ -2525,6 +2571,325 @@ async function souqiCourierView(code) {
     }
   } catch (error) {}
 }
+
+/* ================= سوقي: المساعد الذكي ================= */
+const SOUQI_AS = { open: false, busy: false, lastResults: [], lastQuery: "", llm: false, started: false, greetingSent: false };
+
+const SOUQI_AS_SYNONYMS = {
+  "عيش": ["خبز"], "خبز": ["عيش"], "عيشه": ["خبز"], "فينو": ["خبز"],
+  "لبن": ["حليب"], "حليب": ["لبن"], "روب": ["زبادي"], "زبادي": ["روب"],
+  "فراخ": ["دجاج", "فرخه"], "دجاج": ["فراخ"], "فرخه": ["فراخ"], "بانيه": ["دجاج"],
+  "بطاطس": ["بطاطا"], "بطاطا": ["بطاطس"],
+  "طماطم": ["بندوره"], "بندوره": ["طماطم"],
+  "جبنه": ["جبن"], "جبن": ["جبنه"], "جبنه بيضا": ["جبن"],
+  "ميه": ["مياه", "ماء"], "مياه": ["ميه", "ماء"], "ماء": ["مياه"],
+  "رز": ["ارز"], "ارز": ["رز"],
+  "مكرونه": ["معكرونه", "مكرونة"], "معكرونه": ["مكرونه"],
+  "شاي": ["شاى", "شاي"], "قهوه": ["قهوة", "نسكافيه"], "نسكافيه": ["قهوه"],
+  "بيض": ["بيضه"], "سمك": ["اسماك"], "لحمه": ["لحم"], "لحم": ["لحمه"],
+  "شيبسي": ["شيبس"], "بيبسي": ["كولا", "بيبسى"], "كولا": ["بيبسي"],
+  "مناديل": ["كلينكس"], "كلينكس": ["مناديل"],
+  "صابون": ["صابن"], "معجون": ["معجون اسنان"],
+  "عصير": ["عصائر"], "بسكويت": ["بسكوت"], "شوكولاته": ["شيكولاته", "شيكولاتة"],
+  "فول": ["فول مدمس"], "طعميه": ["فلافل"], "فلافل": ["طعميه"],
+  "سمنه": ["سمن"], "دقيق": ["طحين"], "توابل": ["بهارات"], "بهارات": ["توابل"],
+  "زيت": ["زيوت"], "سكر": ["سكر"], "ملح": ["ملح"]
+};
+
+const SOUQI_AS_STOP = new Set(["عايز", "عاوز", "محتاج", "ممكن", "لو", "سمحت", "من", "في", "فين", "عندك", "عندكم", "عندكو", "بكام", "كام", "سعر", "بسعر", "ايه", "إيه", "هو", "هي", "ال", "و", "او", "أو", "يا", "لو", "كنت", "اريد", "أريد", "حابب", "نفسي", "محتاجه", "عايزه", "لي", "علي", "عن", "ده", "دي", "دلوقتي", "النهارده", "كمان", "بعد", "قبل", "مش", "بلاش"]);
+
+function souqiAsNorm(text) {
+  return String(text || "")
+    .replace(/[\u0660-\u0669]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x0660 + 48))
+    .replace(/[\u06F0-\u06F9]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x06F0 + 48))
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function souqiAsTokens(text) {
+  return souqiAsNorm(text).split(" ").filter(token => {
+    if (!token || token.length < 2) return false;
+    if (SOUQI_AS_STOP.has(token)) return false;
+    return true;
+  }).map(token => token.startsWith("ال") && token.length > 3 ? token.slice(2) : token);
+}
+
+function souqiAsLev(a, b) {
+  a = String(a || ""); b = String(b || "");
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  if (Math.abs(a.length - b.length) > 3) return 99;
+  let prev = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+    }
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+function souqiAsVariants(token) {
+  const list = [token];
+  (SOUQI_AS_SYNONYMS[token] || []).forEach(word => list.push(souqiAsNorm(word)));
+  return list.filter(Boolean);
+}
+
+function souqiAsScore(product, tokens, phrase) {
+  const name = souqiAsNorm(product.name || "");
+  const cat = souqiAsNorm(product.category_name || "");
+  const desc = souqiAsNorm(product.description || "").slice(0, 80);
+  if (!name) return 0;
+  let score = 0;
+  if (phrase && name === phrase) score += 130;
+  if (phrase && phrase.length > 2 && name.startsWith(phrase)) score += 70;
+  if (phrase && phrase.length > 2 && name.includes(phrase)) score += 65;
+  if (!tokens.length) return score;
+
+  tokens.forEach(token => {
+    let best = 0;
+    souqiAsVariants(token).forEach(variant => {
+      if (!variant) return;
+      if (name === variant) best = Math.max(best, 110);
+      else if (name.includes(variant)) best = Math.max(best, variant.length >= 3 ? 85 : 55);
+      else if (cat.includes(variant)) best = Math.max(best, 45);
+      else if (desc.includes(variant)) best = Math.max(best, 30);
+      else {
+        name.split(" ").forEach(part => {
+          if (!part) return;
+          const distance = souqiAsLev(variant, part);
+          const limit = variant.length >= 6 ? 2 : (variant.length >= 4 ? 1 : 0);
+          if (distance <= limit) best = Math.max(best, 65 - distance * 12);
+        });
+      }
+    });
+    score += best;
+  });
+  return score / Math.max(1, tokens.length);
+}
+
+function souqiAsSearch(query, limit = 6) {
+  const phrase = souqiAsNorm(query);
+  const tokens = souqiAsTokens(query);
+  const scored = products.map(product => ({ product, score: souqiAsScore(product, tokens, phrase) }))
+    .filter(row => row.score >= 34)
+    .sort((a, b) => b.score - a.score || Number(a.product.price || 0) - Number(b.product.price || 0));
+  return scored.slice(0, limit).map(row => row.product);
+}
+
+function souqiAsCategories() {
+  return [...new Set(products.map(p => String(p.category_name || "").trim()).filter(Boolean))];
+}
+
+function souqiAsStoreName(id) {
+  const market = markets.find(m => String(m.id) === String(id));
+  return market ? market.name : "متجر";
+}
+
+function souqiAsPrice(product) {
+  return Number(product.price || 0).toLocaleString("en-US") + " جنيه";
+}
+
+function souqiAsIntent(text) {
+  const value = souqiAsNorm(text);
+  const has = (...words) => words.some(word => value.includes(souqiAsNorm(word)));
+  if (has("السلام عليكم", "ازيك", "اهلا", "هاي", "مرحبا", "صباح الخير", "مساء الخير", "هاي")) return "greet";
+  if (has("شكرا", "متشكر", "تسلم", "ميرسي")) return "thanks";
+  if (has("بتعرف تعمل", "مساعدة", "مساعده", "ساعدني", "تعمل ايه", "بتعمل ايه", "تقدر تعمل")) return "help";
+  if (has("فضي السله", "فضي سله", "امسح السله", "امسح سله", "شيل السله", "الغي السله", "فرغ السله")) return "clear";
+  if (has("خلص الطلب", "كمل الطلب", "اطلب", "تمم", "ارسل الطلب", "اوردر", "اتمام", "اشتري الطلب")) return "checkout";
+  if (has("السله", "سله", "عربيتي", "اللي معايا", "مشترواتي")) return "cart";
+  if (has("ضيف", "ضيفه", "حط", "زود", "هات", "اشتري", "اشترى", "خد")) return "add";
+  return "search";
+}
+
+function souqiAsQuantity(text) {
+  const match = souqiAsNorm(text).match(/\b(\d{1,2})\b/);
+  if (!match) return 1;
+  const value = Number(match[1]);
+  if (!Number.isFinite(value) || value < 1) return 1;
+  return Math.min(value, 20);
+}
+
+function souqiAsAddProduct(product, quantity) {
+  const market = product.supermarket_id;
+  if (cart.length && String(cart[0].supermarket_id) !== String(market)) {
+    return { ok: false, reason: "other_store", store: souqiAsStoreName(cart[0].supermarket_id) };
+  }
+  for (let i = 0; i < quantity; i++) addToCart(product);
+  return { ok: true };
+}
+
+function souqiAsCartSummary() {
+  if (!cart.length) return "السلة فاضية دلوقتي. قولي عايز إيه وأنا أضيفه.";
+  const store = souqiAsStoreName(cart[0].supermarket_id);
+  const lines = cart.map(item => "• " + item.name + " × " + item.quantity + " — " + souqiAsPrice({ price: item.price * item.quantity }));
+  const total = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+  return "سلتك من " + store + ":\n" + lines.join("\n") + "\nالإجمالي: " + total.toLocaleString("en-US") + " جنيه.";
+}
+
+function souqiAsResultsText(list, query) {
+  if (!list.length) {
+    const cats = souqiAsCategories().slice(0, 6);
+    const cleaned = souqiAsTokens(query).join(" ");
+    return "مفيش عندنا منتج بالاسم ده دلوقتي" + (cleaned ? " («" + cleaned + "»)" : "") + "، ومش هخترع لك حاجة مش موجودة.\n" +
+      (cats.length ? "الكتالوج فيه أقسام زي: " + cats.join("، ") + ". جرّب كلمة تانية." : "جرّب كلمة تانية من اسم المنتج.");
+  }
+  const lines = list.map((product, index) => (index + 1) + ") " + product.name + " — " + souqiAsPrice(product) + " — " + souqiAsStoreName(product.supermarket_id));
+  return lines.join("\n");
+}
+
+async function souqiAsLLMParse(text) {
+  if (!SOUQI_AS.llm) return null;
+  try {
+    const started = await supabase.rpc("souqi_assistant_start", { p_text: text });
+    const token = started?.data?.token;
+    if (started?.error || !token) return null;
+    for (let i = 0; i < 14; i++) {
+      await new Promise(resolve => setTimeout(resolve, 450));
+      const polled = await supabase.rpc("souqi_assistant_poll", { p_token: token });
+      const data = polled?.data;
+      if (!data) return null;
+      if (data.ok) return data;
+      if (data.reason && data.reason !== "pending") return null;
+    }
+    return null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function souqiAsLog(text, role = "bot") {
+  const log = $("assistantLog");
+  if (!log) return;
+  const bubble = document.createElement("div");
+  bubble.className = "as-msg " + role;
+  bubble.textContent = text;
+  log.appendChild(bubble);
+  log.scrollTop = log.scrollHeight;
+}
+
+function souqiAsTyping(show) {
+  const log = $("assistantLog");
+  if (!log) return;
+  let typing = log.querySelector(".as-typing");
+  if (show) {
+    if (typing) return;
+    typing = document.createElement("div");
+    typing.className = "as-msg bot as-typing";
+    typing.textContent = "…";
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+  } else if (typing) {
+    typing.remove();
+  }
+}
+
+function souqiAsReplyTo(text, plan) {
+  const intent = (plan && plan.intent) || souqiAsIntent(text);
+  const query = (plan && plan.query) || text;
+  const quantity = Math.max(1, Math.min(20, Number(plan && plan.qty) || souqiAsQuantity(text)));
+  const cheapest = /ارخص|أرخص/.test(souqiAsNorm(text));
+
+  if (intent === "greet") return "أهلاً بيك في سوقي 👋 أنا المساعد بتاعك. اكتب اللي محتاجه بالعامية، مثال: «عايز ٢ كيلو طماطم» أو «أرخص زيت عندكم».";
+  if (intent === "thanks") return "العفو 🙂 تحت أمرك في أي وقت.";
+  if (intent === "help") return "أقدر أدور على أي منتج في الكتالوج وأقولك سعره ومتجر، وأضيفه للسلة، وأوريك سلتك، وأوديك لإتمام الطلب. مش بختار أسعار من عندي ولا بضيف منتج مش موجود.";
+  if (intent === "cart") return souqiAsCartSummary();
+  if (intent === "clear") { clearCart(); return "فضّيت السلة. لو عايز تبدأ من جديد قولي عايز إيه."; }
+  if (intent === "checkout") {
+    if (!cart.length) return "السلة فاضية، ضيف منتجات الأول وبعدين نكمّل الطلب.";
+    showScreen("cartSection");
+    return "وديتك للسلة. راجع المنتجات واكتب الاسم والرقم والعنوان، وبعدين اضغط «إرسال الطلب» عشان المتجر يستلمه.";
+  }
+
+  let results = souqiAsSearch(query);
+  if (cheapest && results.length) results = [...results].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+
+  if (intent === "add") {
+    if (!results.length) return souqiAsResultsText([], query);
+    const target = results[0];
+    const outcome = souqiAsAddProduct(target, quantity);
+    if (!outcome.ok) {
+      const alternatives = souqiAsSearch(query).filter(product => String(product.supermarket_id) === String(cart[0].supermarket_id));
+      return "سلتك من " + outcome.store + "، والطلب الواحد لازم يكون من متجر واحد. " +
+        (alternatives.length ? "عندك نفس الطلب هناك: " + alternatives.slice(0, 3).map(p => p.name + " — " + souqiAsPrice(p)).join(" / ") : "مفيش بديل قريب عندهم، ولو عايز تغيّر المتجر فضّي السلة الأول.");
+    }
+    SOUQI_AS.lastResults = results;
+    return "اتضاف: " + target.name + " × " + quantity + " من " + souqiAsStoreName(target.supermarket_id) + " — " + (Number(target.price || 0) * quantity).toLocaleString("en-US") + " جنيه.\n" + souqiAsCartSummary();
+  }
+
+  SOUQI_AS.lastResults = results;
+  SOUQI_AS.lastQuery = query;
+  if (!results.length) return souqiAsResultsText([], query);
+  return souqiAsResultsText(results, query) + "\n\nقولي «ضيف» + الاسم وأنا أحطه في السلة.";
+}
+
+async function souqiAsSend(text) {
+  const value = String(text || "").trim();
+  if (!value || SOUQI_AS.busy) return;
+  SOUQI_AS.busy = true;
+  souqiAsLog(value, "me");
+  souqiAsTyping(true);
+  let reply = "";
+  try {
+    const plan = await souqiAsLLMParse(value);
+    reply = souqiAsReplyTo(value, plan);
+  } catch (error) {
+    reply = "حصلت مشكلة صغيرة، جرّب تاني.";
+  } finally {
+    souqiAsTyping(false);
+    SOUQI_AS.busy = false;
+  }
+  souqiAsLog(reply, "bot");
+}
+
+function souqiAsOpen(show) {
+  const sheet = $("assistantSheet");
+  if (!sheet) return;
+  SOUQI_AS.open = !!show;
+  sheet.classList.toggle("open", !!show);
+  sheet.setAttribute("aria-hidden", show ? "false" : "true");
+  if (show) {
+    if (!SOUQI_AS.greetingSent) {
+      SOUQI_AS.greetingSent = true;
+      souqiAsLog("أهلاً بيك في سوقي 👋 اكتب اللي محتاجه بالعامية: «عايز عيش ولبن»، «أرخص زيت»، أو «السلة فيها إيه؟».", "bot");
+    }
+    setTimeout(() => $("assistantInput")?.focus(), 200);
+    if (!SOUQI_AS.started) {
+      SOUQI_AS.started = true;
+      supabase.rpc("souqi_assistant_status").then(result => {
+        SOUQI_AS.llm = Boolean(result?.data?.enabled);
+      }).catch(() => { SOUQI_AS.llm = false; });
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("assistantFab")?.addEventListener("click", () => souqiAsOpen(true));
+  $("assistantClose")?.addEventListener("click", () => souqiAsOpen(false));
+  $("assistantForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    const input = $("assistantInput");
+    const text = input ? input.value : "";
+    if (input) input.value = "";
+    souqiAsSend(text);
+  });
+  document.querySelectorAll("#assistantChips button").forEach(chip => {
+    chip.addEventListener("click", () => souqiAsSend(chip.textContent || ""));
+  });
+});
 
 </script>
 </body>
